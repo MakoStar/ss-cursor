@@ -1,6 +1,6 @@
 {
   "name": "@makostar/ss-cursor",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "stella cursor touch effect",
   "type": "module",
   "main": "dist/index.cjs.js",
@@ -33,7 +33,9 @@
     "start": "pnpm run build && pnpm run serve",
     "prepublishOnly": "pnpm run build"
   },
-  "keywords": ["ss-cursor"],
+  "keywords": [
+    "ss-cursor"
+  ],
   "license": "MIT",
   "publishConfig": {
     "access": "public"
