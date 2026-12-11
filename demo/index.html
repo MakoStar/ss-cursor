@@ -56,11 +56,12 @@
     <button class="btn" onclick="switchTo('random')">随机主题</button>
     <button class="btn" onclick="switchTo('auto')">自动(按日期)</button>
     <button class="btn" onclick="switchTest('test')">测试</button>
+    <button class="btn" onclick="switchSoft()">柔和拖尾</button>
   </div>
 
   <script type="module">
     import { initStellaSoraCursor } from '../dist/index.esm.min.js';
-    import { Emitter, SlideTrail, TouchEffect, TAU, sampleCurve  } from '../dist/index.esm.min.js';
+    import { Emitter, SlideTrail, TouchEffect, TAU, sampleCurve, newyear } from '../dist/index.esm.min.js';
 
     let cursor = null;
 
@@ -183,6 +184,49 @@
       cursorPointerImage: '../assets/cursor-pointer.png',
     };
 
+    const softTheme = {
+      ...newyear,
+      name: 'soft',
+      label: 'Soft',
+      /** 覆盖拖尾参数 */
+      createTrail(S) {
+        const trail = newyear.createTrail(S);
+        trail.ribbonWidth = 4.5;
+        trail.ribbonAlpha = 0.7;
+        trail.ribbonBright = 0.95;
+        trail.ribbonBlend = 'source-over';
+        trail.ribbonLayers = [
+          { widthMul: 2.2, alpha: 0.3, blur: 4 },
+          { widthMul: 1.2, alpha: 0.65, blur: 1.5 },
+          { widthMul: 0.6, alpha: 1.0, blur: 0 },
+        ];
+        for (const layer of trail.particleLayers) {
+          layer.sizeMin *= 0.9;
+          layer.sizeMax *= 0.9;
+        }
+        return trail;
+      },
+    };
+
+    /** 刷新按钮高亮 */
+    function setActive(label) {
+      for (const btn of document.querySelectorAll('.btn')) {
+        btn.classList.toggle('active', btn.textContent.includes(label));
+      }
+    }
+
+    /** 切换到柔和拖尾主题 */
+    async function switchSoft() {
+      cursor?.destroy();
+      cursor = await initStellaSoraCursor({
+        theme: 'soft',
+        customThemes: [softTheme],
+        holdInterval: 140,
+      });
+      setActive('柔和');
+    }
+
+    /** 切换到测试主题 */
     async function amber() {
       cursor?.destroy();
       cursor = await initStellaSoraCursor({
@@ -198,20 +242,18 @@
         theme === 'auto' ? {} : { theme }
       );
 
-      /** 刷新按钮高亮 */
-      for (const btn of document.querySelectorAll('.btn')) {
-        btn.classList.toggle('active', btn.textContent.includes(
-          theme === 'auto' ? '自动' :
-            theme === 'random' ? '随机' :
-              theme === 'newyear' ? 'New Year' :
-                theme.charAt(0).toUpperCase() + theme.slice(1)
-        ));
-      }
+      setActive(
+        theme === 'auto' ? '自动' :
+          theme === 'random' ? '随机' :
+            theme === 'newyear' ? 'New Year' :
+              theme.charAt(0).toUpperCase() + theme.slice(1)
+      );
     }
 
     window.switchTo = init;
     window.switchTest = amber;
-    init('random');
+    window.switchSoft = switchSoft;
+    switchSoft();
   </script>
 </body>
 

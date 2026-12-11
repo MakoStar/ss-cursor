@@ -124,13 +124,15 @@ await initStellaSoraCursor({
 **ESM**
 
 ```ts
-import { initStellaSoraCursor } from '@makostar/ss-cursor';
+import { init } from '@makostar/ss-cursor';
+
+const cursor = await init({ theme: 'random' });
 ```
 
 **CommonJS**
 
 ```js
-const { initStellaSoraCursor } = require('@makostar/ss-cursor');
+const { init } = require('@makostar/ss-cursor');
 ```
 
 **UMD（全局 `StellaSoraCursor`）**
@@ -138,9 +140,11 @@ const { initStellaSoraCursor } = require('@makostar/ss-cursor');
 ```html
 <script src="https://unpkg.com/@makostar/ss-cursor/dist/index.umd.min.js"></script>
 <script>
-  StellaSoraCursor.initStellaSoraCursor({ theme: 'random' });
+  StellaSoraCursor.init({ theme: 'random' });
 </script>
 ```
+
+`init` 与 `initSync` 是 `initStellaSoraCursor` 与 `initStellaSoraCursorSync` 的短别名，两者完全等价，长名保留以兼容旧版。
 
 ## 底层 API
 

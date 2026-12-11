@@ -77,6 +77,8 @@ export function initStellaSoraCursorSync(
   };
 }
 
+export { initStellaSoraCursor as init, initStellaSoraCursorSync as initSync };
+
 export { Emitter, SlideTrail, TouchEffect } from './engine';
 export {TAU, GLOBAL_SCALE, rand, sampleCurve, sampleGradient, getTinted } from './utils';
 export { BUILTIN_THEMES } from './themes';
