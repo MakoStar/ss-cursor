@@ -427,6 +427,16 @@ export class SlideTrail {
 
   end() { this.isPressed = false; }
 
+  /** 取消拖尾并清理状态 */
+  cancel() {
+    this.isPressed = false;
+    this.activated = false;
+    this.points.length = 0;
+    this.stars.length = 0;
+    for (const L of this.particleLayers) L._particles.length = 0;
+    this.done = true;
+  }
+
   update(dt: number): boolean {
     const pts = this.points;
     for (let i = pts.length - 1; i >= 0; i--) {

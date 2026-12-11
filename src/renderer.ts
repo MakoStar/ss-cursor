@@ -5,8 +5,6 @@ import { logWarn } from './log';
 
 /** 光标样式注入的 style 标签 id */
 const CURSOR_STYLE_ID = 'ss-cursor-style';
-/** 拖拽时禁用文本选择的 class 名 */
-const DRAGGING_CLASS = 'ss-cursor-dragging';
 /** 进入拖拽状态的最小移动距离（像素） */
 const DRAG_START_DISTANCE = 8;
 
@@ -35,7 +33,9 @@ export class Renderer {
   private mouseDownPos = { x: 0, y: 0 };
   /** 是否已进入拖拽状态 */
   private isDragActive = false;
-  /** 拖拽结束后吞掉随后的 click，避免误触 */
+  /** 按下时的选区文本 */
+  private selectionAtDown = '';
+  /** 拖拽结束后避免误触页面元素 */
   private suppressClick = false;
   /** 延迟清除 suppressClick 的定时器 */
   private clickResetTimer: ReturnType<typeof setTimeout> | null = null;
@@ -106,11 +106,6 @@ export class Renderer {
 
   private handleResize = () => this.resize();
 
-  /** 切换页面文本选择状态 */
-  private setSelectionDisabled(disabled: boolean) {
-    document.documentElement.classList.toggle(DRAGGING_CLASS, disabled);
-  }
-
   /** 清理拖拽状态 */
   private resetDrag() {
     if (this.clickResetTimer !== null) {
@@ -118,8 +113,6 @@ export class Renderer {
       this.clickResetTimer = null;
     }
     this.isDragActive = false;
-    this.setSelectionDisabled(false);
-    /** 延迟清除 suppressClick，让随后的 click 事件被吞掉 */
     if (this.suppressClick) {
       this.clickResetTimer = setTimeout(() => {
         this.suppressClick = false;
@@ -128,28 +121,45 @@ export class Renderer {
     }
   }
 
-  private handlePointerDown = (e: PointerEvent) => {
-    if (e.button !== 0) return;
-    const x = e.clientX;
-    const y = e.clientY;
-
-    /** 重置拖拽状态 */
-    this.mouseDownPos = { x, y };
+  /** 取消当前拖尾 */
+  private cancelTrail() {
+    if (!this.activeTrail) return;
+    this.activeTrail.cancel();
+    this.activeTrail = null;
     this.isDragActive = false;
     this.suppressClick = false;
+  }
 
+  /** 在指定位置创建点击特效 */
+  private spawnEffect(x: number, y: number) {
     const emitters = this.theme.createEmitters(this.theme.loadedSprites);
     if (emitters.length === 0 && !this.warnedEmptyEmitters) {
       logWarn(`theme "${this.theme.name}" returned 0 emitters`);
       this.warnedEmptyEmitters = true;
     }
+    this.effects.push(new TouchEffect(x, y, emitters));
+  }
 
-    /** 拖尾：disableTrail 时不创建 */
+  private handlePointerDown = (e: PointerEvent) => {
+    if (!e.isPrimary) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const x = e.clientX;
+    const y = e.clientY;
+
+    this.mouseDownPos = { x, y };
+    this.isDragActive = false;
+    this.suppressClick = false;
+    this.selectionAtDown = String(window.getSelection?.() ?? '');
+
+    /** 触摸设备在抬起时创建点击特效 */
+    if (e.pointerType !== 'mouse') return;
+    this.spawnEffect(x, y);
+
+    /** 禁用拖尾时不创建 */
     if (this.config.disableTrail) return;
     const trail = this.theme.createTrail(this.theme.loadedSprites);
     this.applyOverrides(trail);
 
-    this.effects.push(new TouchEffect(x, y, emitters));
     this.activeTrail = trail;
     trail.start(x, y);
     this.trails.push(trail);
@@ -158,27 +168,36 @@ export class Renderer {
   private handlePointerMove = (e: PointerEvent) => {
     if (!this.activeTrail) return;
 
-    /** 判断是否进入拖拽状态 */
+    /** 选区变化说明用户在选择文字 */
+    if (String(window.getSelection?.() ?? '') !== this.selectionAtDown) {
+      this.cancelTrail();
+      return;
+    }
+
     if (!this.isDragActive) {
       const dx = e.clientX - this.mouseDownPos.x;
       const dy = e.clientY - this.mouseDownPos.y;
       if (dx * dx + dy * dy >= DRAG_START_DISTANCE * DRAG_START_DISTANCE) {
         this.isDragActive = true;
         this.suppressClick = true;
-        this.setSelectionDisabled(true);
-        window.getSelection()?.removeAllRanges();
       }
-    }
-
-    /** 拖拽时阻止默认行为（阻止文本选中） */
-    if (this.isDragActive) {
-      e.preventDefault();
     }
 
     this.activeTrail.push(e.clientX, e.clientY);
   };
 
-  private handlePointerUp = () => {
+  private handlePointerUp = (e: PointerEvent) => {
+    if (e && !e.isPrimary) return;
+
+    /** 触摸抬起且没有滑动时创建点击特效 */
+    if (e && e.pointerType !== 'mouse' && e.type !== 'pointercancel') {
+      const dx = e.clientX - this.mouseDownPos.x;
+      const dy = e.clientY - this.mouseDownPos.y;
+      if (dx * dx + dy * dy < DRAG_START_DISTANCE * DRAG_START_DISTANCE) {
+        this.spawnEffect(e.clientX, e.clientY);
+      }
+    }
+
     if (this.activeTrail) {
       this.activeTrail.end();
       this.activeTrail = null;
@@ -186,7 +205,7 @@ export class Renderer {
     this.resetDrag();
   };
 
-  /** 吞掉拖拽结束后产生的 click，避免误触页面元素 */
+  /** 拖拽结束后避免误触页面元素 */
   private handleClick = (e: MouseEvent) => {
     if (!this.suppressClick) return;
     e.preventDefault();
@@ -233,6 +252,7 @@ export class Renderer {
   };
 
   private applyCursor() {
+    if (!window.matchMedia?.('(pointer: fine)').matches) return;
     const cursorUrl = this.theme.cursorImage
       ?.replace(/\\/g, '\\\\')
       .replace(/"/g, '\\"') ?? '';
@@ -246,14 +266,9 @@ export class Renderer {
     const pointerRule = pointerUrl
       ? `html a, html button, html [role="button"], html input[type="button"], html input[type="submit"], html select, html label { cursor: url("${pointerUrl}") 0 0, pointer !important; }`
       : '';
-    const dragRule = `html.${DRAGGING_CLASS}, html.${DRAGGING_CLASS} * {
-      user-select: none !important;
-      -webkit-user-select: none !important;
-    }`;
-
     this.cursorStyle = document.createElement('style');
     this.cursorStyle.id = CURSOR_STYLE_ID;
-    this.cursorStyle.textContent = `${cursorRule}\n${pointerRule}\n${dragRule}`;
+    this.cursorStyle.textContent = `${cursorRule}\n${pointerRule}`;
     document.head.appendChild(this.cursorStyle);
   }
 
@@ -276,8 +291,6 @@ export class Renderer {
       clearTimeout(this.clickResetTimer);
       this.clickResetTimer = null;
     }
-    this.setSelectionDisabled(false);
-
     this.cursorStyle?.remove();
     this.cursorStyle = null;
 
