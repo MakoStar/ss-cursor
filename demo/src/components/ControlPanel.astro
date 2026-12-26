@@ -1,0 +1,34 @@
+---
+import ThemeSection from './ThemeSection.astro';
+import CustomThemeSection from './CustomThemeSection.astro';
+import BackdropSection from './BackdropSection.astro';
+import ParamSection from './ParamSection.astro';
+import RuntimeSection from './RuntimeSection.astro';
+---
+
+<aside class="panel" id="panel">
+  <header class="panel-head">
+    <div>
+      <div class="panel-title">控制面板</div>
+      <div class="panel-sub" id="themeLabel">加载中...</div>
+    </div>
+    <button class="icon-btn" id="btnCollapse" type="button" aria-label="收起面板" aria-expanded="true">−</button>
+  </header>
+
+  <div class="panel-body">
+    <ThemeSection />
+    <CustomThemeSection />
+    <BackdropSection />
+    <ParamSection />
+    <RuntimeSection />
+
+    <div class="actions">
+      <button class="btn primary" id="btnTrigger" type="button">中心触发</button>
+      <button class="btn" id="btnExport" type="button">导出配置</button>
+      <button class="btn" id="btnInit" type="button">初始化</button>
+      <button class="btn" id="btnDestroy" type="button">销毁</button>
+    </div>
+
+    <div class="status" id="status">初始化中...</div>
+  </div>
+</aside>

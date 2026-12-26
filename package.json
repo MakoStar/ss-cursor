@@ -1,7 +1,7 @@
 {
   "name": "@makostar/ss-cursor",
-  "version": "1.1.3",
-  "description": "stella cursor touch effect",
+  "version": "1.2.0",
+  "description": "Stella Sora touch effect and cursor trail engine",
   "type": "module",
   "main": "dist/index.cjs.js",
   "module": "dist/index.esm.js",
@@ -9,6 +9,9 @@
   "browser": "dist/index.umd.js",
   "unpkg": "dist/index.umd.min.js",
   "jsdelivr": "dist/index.umd.min.js",
+  "imports": {
+    "#assets/*": "./assets/*"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -23,31 +26,39 @@
     "./dist/index.umd.min.js": "./dist/index.umd.min.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": false,
-  "scripts": {
-    "build": "rollup -c",
-    "dev": "rollup -c -w",
-    "serve": "npx --yes serve . -l 3000",
-    "start": "pnpm run build && pnpm run serve",
-    "prepublishOnly": "pnpm run build"
-  },
-  "keywords": [
-    "ss-cursor"
-  ],
-  "license": "MIT",
+  "keywords": [],
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "MakoStar",
   "publishConfig": {
     "access": "public"
   },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm run build && node scripts/test.mjs && node scripts/trigger.mjs && node scripts/surface.mjs && node scripts/verify.mjs",
+    "import": "node scripts/fetch.mjs && python scripts/extract.py && python scripts/import.py && python scripts/shader.py",
+    "build:tool": "dotnet build tools/disassembler/disassembler.csproj -c Release",
+    "disasm": "python scripts/disasm.py",
+    "prepack": "pnpm run typecheck && pnpm test"
+  },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@rollup/plugin-terser": "^1.0.0",
     "@rollup/plugin-typescript": "^12.1.0",
     "@types/node": "^26.5.1",
     "rollup": "^4.28.0",
     "rollup-plugin-dts": "^6.1.0",
     "tslib": "^2.8.0",
-    "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   }
 }

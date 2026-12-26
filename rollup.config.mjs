@@ -2,6 +2,9 @@ import dts from 'rollup-plugin-dts';
 import terser from '@rollup/plugin-terser';
 import typescript from '@rollup/plugin-typescript';
 import importMetaAssets from './plugins/rollup-plugin-import-meta-assets.js';
+import alias from './plugins/rollup-plugin-alias.js';
+
+const UMD_NAME = 'StellaSoraCursor';
 
 export default [
   {
@@ -12,12 +15,13 @@ export default [
       {
         file: 'dist/index.umd.js',
         format: 'umd',
-        name: 'StellaSoraCursor',
+        name: UMD_NAME,
         exports: 'named',
         sourcemap: false,
       },
     ],
     plugins: [
+      alias(),
       importMetaAssets(),
       typescript({
         tsconfig: './tsconfig.json',
@@ -29,11 +33,7 @@ export default [
   {
     input: 'src/index.ts',
     output: [
-      {
-        file: 'dist/index.esm.min.js',
-        format: 'es',
-        sourcemap: false,
-      },
+      { file: 'dist/index.esm.min.js', format: 'es', sourcemap: false },
       {
         file: 'dist/index.cjs.min.js',
         format: 'cjs',
@@ -43,12 +43,13 @@ export default [
       {
         file: 'dist/index.umd.min.js',
         format: 'umd',
-        name: 'StellaSoraCursor',
+        name: UMD_NAME,
         exports: 'named',
         sourcemap: false,
       },
     ],
     plugins: [
+      alias(),
       importMetaAssets(),
       typescript({
         tsconfig: './tsconfig.json',
@@ -61,6 +62,6 @@ export default [
   {
     input: 'src/index.ts',
     output: { file: 'dist/index.d.ts', format: 'es' },
-    plugins: [dts()],
+    plugins: [alias(), dts()],
   },
 ];

@@ -1,0 +1,34 @@
+name: Import Generated Data
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/**'
+      - 'package.json'
+      - '.github/workflows/import.yml'
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install -U UnityPy pillow
+      - run: node scripts/fetch.mjs
+      - run: python scripts/extract.py
+      - run: python scripts/import.py
+      - run: python scripts/shader.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: generated
+          path: |
+            assets/shader.json
+            assets/effect.json
+            assets/themes/
+            output/unity/

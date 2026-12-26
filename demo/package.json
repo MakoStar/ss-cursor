@@ -1,0 +1,14 @@
+{
+  "name": "ss-cursor-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/sync-lib.mjs && astro dev",
+    "build": "node scripts/sync-lib.mjs && astro build",
+    "preview": "astro preview"
+  },
+  "devDependencies": {
+    "astro": "^7.5.3"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

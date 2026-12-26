@@ -1,190 +1,318 @@
-import type { Emitter, SlideTrail } from './engine';
+/** 曲线关键帧 */
+export type CurveKey = [number, number, number, number];
 
-/** 颜色渐变停靠点 */
-export interface GradientStop {
+/** 颜色各通道分量 */
+export interface RGBA {
+  r: number;
+  g: number;
+  b: number;
+  a: number;
+}
+
+/** 颜色关键帧列表 */
+export interface ColorKey {
   t: number;
-  c: string;
+  r: number;
+  g: number;
+  b: number;
+  /** 色键自带透明度供取色使用 */
+  a?: number;
 }
 
-/** 丝带颜色停靠点 */
-export interface RibbonColorStop {
+/** 透明度关键帧列表 */
+export interface AlphaKey {
   t: number;
-  color: string;
+  a: number;
 }
 
-/** 拖尾多粒子层配置 */
-export interface ParticleLayerConfig {
-  sprite?: HTMLImageElement;
-  tileX?: number;
-  tileY?: number;
-  frameMode?: 'fixed' | 'animated';
-  rate?: number;
-  emitSpacing?: number;
-  lifeMin?: number;
-  lifeMax?: number;
-  sizeMin?: number;
-  sizeMax?: number;
-  speedMin?: number;
-  speedMax?: number;
-  shapeRadius?: number;
-  gravity?: number;
-  drag?: number;
-  startRotMin?: number;
-  startRotMax?: number;
-  rotSpeedMin?: number;
-  rotSpeedMax?: number;
-  sizeCurve?: (t: number) => number;
-  colorCurve?: ((t: number) => string) | null;
-  tint?: string | null;
-  alphaCurve?: (t: number) => number;
-  blendMode?: GlobalCompositeOperation;
+/** 精简后的导入数据 */
+export interface CurveData {
+  /** 曲线采样模式 */
+  s: number;
+  /** 常量值 */
+  v?: number;
+  /** 最小常量 */
+  min?: number;
+  /** 最大常量 */
+  max?: number;
+  /** 主曲线关键帧 */
+  keys?: CurveKey[];
+  /** 副曲线关键帧用于双曲线插值 */
+  keysMin?: CurveKey[];
 }
 
-/** 点击爆裂发射器配置 */
-export interface EmitterConfig {
-  sprite?: HTMLImageElement;
-  drawMode?: 'whiteRing';
-  frameCount?: number;
-  tileX?: number;
-  tileY?: number;
-  frameStart?: number;
-  frameMode?: 'fixed' | 'animated';
-  startDelay?: number;
-  lifeMin: number;
-  lifeMax: number;
-  speedMin: number;
-  speedMax: number;
-  sizeMin: number;
-  sizeMax: number;
-  burstCount?: number;
+/** 精简后的导入数据 */
+export interface GradientData {
+  /** 渐变采样模式 */
+  s: number;
+  /** 渐变起始色 */
+  min?: RGBA;
+  /** 渐变结束色 */
+  max?: RGBA;
+  /** 颜色关键帧列表 */
+  colors?: ColorKey[];
+  /** 透明度关键帧列表 */
+  alphas?: AlphaKey[];
+}
+
+/** 粒子初始模块 */
+export interface InitialData {
+  lifetime: CurveData;
+  speed: CurveData;
+  size: CurveData;
+  rotation: CurveData;
+  color?: GradientData;
+  gravity: CurveData;
+  maxParticles: number;
+}
+
+/** 粒子发射模块 */
+export interface EmissionData {
+  /** 每秒发射粒子数 */
+  rate?: CurveData;
+  /** 每单位距离发射粒子数 */
+  distance?: CurveData;
+  /** 定时爆发发射列表 */
   bursts?: { time: number; count: number }[];
-  shapeRadius?: number;
-  gravity?: number;
+}
+
+/** 粒子限速模块 */
+export interface ClampVelocityData {
+  /** 超出限速部分的逐帧拉回比例 */
+  dampen: number;
+  /** 速度上限曲线 */
+  magnitude: CurveData;
+  /** 线性阻力系数 */
   drag?: number;
-  rotMin?: number;
-  rotMax?: number;
-  rotSpeed?: number;
-  rotSpeedMin?: number;
-  rotSpeedMax?: number;
-  timescale?: number;
-  blendMode?: GlobalCompositeOperation;
-  tint?: string;
-  colorCurve?: (t: number) => string;
-  sizeCurve: (t: number) => number;
-  alphaCurve: (t: number) => number;
-  /** whiteRing 专用 */
-  ringColor?: string;
-  ringGlow?: string;
-  ringRatio?: number;
-  ringWidthRatio?: number;
-  innerTopColor?: string;
-  innerMidColor?: string;
-  innerEdgeColor?: string;
+  /** 阻尼是否按粒子缩放 */
+  dragBySize?: boolean;
+  /** 阻力是否按速度放大 */
+  dragByVelocity?: boolean;
 }
 
-/** 拖动拖尾配置 */
-export interface SlideTrailConfig {
-  pointLife?: number;
-  maxPoints?: number;
-  minDist?: number;
-  activationDelay?: number;
-  ribbonWidth?: number;
-  ribbonAlpha?: number;
-  ribbonBright?: number;
-  ribbonBlend?: GlobalCompositeOperation;
-  ribbonLayers?: { widthMul: number; alpha: number; blur: number }[];
-  ribbonColors?: RibbonColorStop[];
-  /** 兼容旧字段：单色渐变简写 */
-  width?: number;
-  colors?: string[];
-  colorStops?: number[];
-
-  sprite?: HTMLImageElement;
-  spriteFrames?: number;
-  spriteTileX?: number;
-  spriteTileY?: number;
-  spriteFrameStart?: number;
-  frameMode?: 'fixed' | 'animated';
-  frameRate?: number;
-  fixedFrameWeights?: [number, number][] | null;
-  ribbonOnTop?: boolean;
-
-  starLifeMin?: number;
-  starLifeMax?: number;
-  starInterval?: number;
-  starSpacing?: number;
-  starSizeMin?: number;
-  starSizeMax?: number;
-  starSpeedMin?: number;
-  starSpeedMax?: number;
-  starDrag?: number;
-  starJitter?: number;
-  starRotMin?: number;
-  starRotMax?: number;
-  starRotSpeedMin?: number;
-  starRotSpeedMax?: number;
-  starShrink?: number;
-  starColors?: string[];
-  starFadeStart?: number;
-  starFadeEnd?: number;
-  starBaseAlpha?: number;
-
-  particleLayers?: ParticleLayerConfig[];
+/** 粒子形状模块 */
+export interface ShapeData {
+  /** 形状类型锥形按圆周采样 */
+  type: number;
+  /** 发射体半径 */
+  radius: number;
+  /** 发射厚度取边缘或整个体积 */
+  radiusThickness?: number;
+  /** 发射弧角度 */
+  arc: number;
+  /** 锥形张角 */
+  angle: number;
+  /** 发射体长度 */
+  length: number;
+  /** 随机方向比例 */
+  randomDirection?: number;
+  /** 球面方向比例 */
+  sphericalDirection?: number;
 }
 
-/** 主题资源（用户输入版本，图片是 URL 字符串） */
-export interface ThemeAssets {
-  /** 主题名，用于 theme: 'summer' 这种查找 */
+/** 序列帧模块 */
+export interface UvData {
+  /** 图集横向帧数 */
+  tilesX: number;
+  /** 图集纵向帧数 */
+  tilesY: number;
+  /** 动画模式为单行按帧率播放 */
+  animation: number;
+  /** 每秒播放帧数 */
+  fps: number;
+  /** 帧随时间变化曲线 */
+  frameOverTime?: CurveData;
+  /** 起始帧序号 */
+  startFrame?: CurveData;
+  /** 曲线数据 */
+  rowMode?: number;
+  /** 指定行号 */
+  rowIndex?: number;
+  /** 兼容旧导入的字段 */
+  randomRow?: boolean;
+  /** 序列帧播放次数 */
+  cycles?: number;
+}
+
+/** 拖尾模块数据 */
+export interface TrailData {
+  /** 普通拖尾模式 */
+  mode: number;
+  /** 拖尾顶点存活时间 */
+  lifetime?: CurveData;
+  /** 拖尾最小顶点间距 */
+  minVertexDistance: number;
+  /** 拖尾条数 */
+  ribbonCount: number;
+  /** 拖尾是否随粒子消亡 */
+  dieWithParticles: boolean;
+  /** 宽度受粒子尺寸影响 */
+  sizeAffectsWidth: boolean;
+  /** 宽度曲线 */
+  widthOverTrail?: CurveData;
+  /** 沿拖尾的颜色渐变 */
+  colorOverTrail?: GradientData;
+  /** 粒子生命周期上的颜色渐变与相 */
+  colorOverLifetime?: GradientData;
+  /** 拖尾是否继承粒子颜色 */
+  inheritParticleColor?: boolean;
+  /** 参与拖尾的粒子比例 */
+  ratio?: number;
+  /** 贴图拉伸模式 */
+  textureMode?: number;
+  /** 拖尾顶点是否留在世界空间 */
+  worldSpace?: boolean;
+}
+
+/** 粒子系统条目由导入生成 */
+export interface ParticleSystemEntry {
+  /** 粒子系统名称 */
   name: string;
-  /** 显示名，缺省用 name */
+  /** 贴图键对应主题资源表 */
+  texture: string;
+  /** 混合模式为叠加或透明 */
+  blend: 'add' | 'alpha';
+  /** 渲染模式为只画拖尾不画粒子 */
+  renderMode: number;
+  /** 粒子发射后脱离发射器留在世界 */
+  detachEmitter?: boolean;
+  /** 整图序列帧按 PNG 底行起播 */
+  flipRows?: boolean;
+  /** 材质提亮系数 */
+  bloom?: number;
+  /** 材质双色开关 */
+  twoColor?: boolean;
+  /** 材质参数 */
+  tintColor?: RGBA;
+  /** 材质参数 */
+  blackColor?: RGBA;
+  /** 材质参数 */
+  whiteColor?: RGBA;
+  /** 材质参数 */
+  blackColorBloom?: number;
+  /** 材质参数 */
+  whiteColorBloom?: number;
+  /** 材质参数 */
+  colorOffset?: number;
+  /** 材质参数 */
+  gradientSmooth?: number;
+  /** 材质顶点色混合系数 */
+  vctrSingle?: number;
+  /** 材质顶点色作用分支 */
+  vctrBOrW?: number;
+  /** 拖尾专用材质来自渲染器第二槽 */
+  trailMaterial?: {
+    texture: string;
+    blend: 'add' | 'alpha';
+    bloom?: number;
+    twoColor?: boolean;
+    tintColor?: RGBA;
+    blackColor?: RGBA;
+    whiteColor?: RGBA;
+    blackColorBloom?: number;
+    whiteColorBloom?: number;
+    colorOffset?: number;
+    gradientSmooth?: number;
+    vctrSingle?: number;
+    vctrBOrW?: number;
+  };
+  /** 启动延迟秒数 */
+  delay?: number;
+  /** 粒子系统时长秒数 */
+  duration?: number;
+  /** 模拟速度 */
+  simulationSpeed?: number;
+  /** 粒子初始模块 */
+  initial: InitialData;
+  /** 粒子发射模块 */
+  emission?: EmissionData;
+  /** 尺寸随生命周期变化 */
+  size?: CurveData;
+  /** 颜色随生命周期变化 */
+  color?: GradientData;
+  /** 旋转随生命周期变化角速度为弧度 */
+  rotation?: CurveData;
+  /** 粒子限速模块 */
+  clampVelocity?: ClampVelocityData;
+  /** 粒子形状模块 */
+  shape?: ShapeData;
+  /** 序列帧模块 */
+  uv?: UvData;
+  /** 拖尾模块数据 */
+  trail?: TrailData;
+}
+
+/** 单位到像素的缩放倍率 */
+export type Scale3 = [number, number, number];
+
+/** 主题定义 */
+export interface ThemeDefinition {
+  /** 主题名用于选项查找 */
+  name: string;
+  /** 显示名缺省使用主题名 */
   label?: string;
-  /** 贴图键 → URL */
+  /** 年份默认主题无年份 */
+  year?: string;
+  /** 贴图键 */
   spriteFiles: Record<string, string>;
-  /** 创建点击爆裂发射器列表 */
-  createEmitters(S: Record<string, HTMLImageElement>): Emitter[];
-  /** 创建拖动拖尾实例 */
-  createTrail(S: Record<string, HTMLImageElement>): SlideTrail;
-  /** 普通页面区域光标 URL */
+  /** 点击特效的粒子系统 */
+  click: ParticleSystemEntry[];
+  /** 点击特效的粒子系统 */
+  trail: ParticleSystemEntry[];
+  /** 点击特效的缩放倍率 */
+  clickScale?: Scale3;
+  /** 拖尾特效的缩放倍率 */
+  trailScale?: Scale3;
+  /** 普通区域光标 */
   cursorImage?: string;
-  /** 链接/按钮等可交互元素光标 URL */
+  /** 可交互元素光标 */
   cursorPointerImage?: string;
-  /** 日期匹配函数，用于 auto 主题选择 */
+  /** 日期匹配函数供自动选择使用 */
   matchDate?: () => boolean;
 }
 
-/** 加载完成的主题（图片已变成 HTMLImageElement） */
-export interface LoadedThemeAssets extends ThemeAssets {
-  loadedSprites: Record<string, HTMLImageElement>;
+/** 贴图已加载的主题对象 */
+export interface LoadedTheme extends ThemeDefinition {
+  sprites: Record<string, HTMLImageElement>;
 }
 
 /** 初始化选项 */
-export interface StellaSoraCursorOptions {
-  /** 主题名，或 'auto' / 'random'，默认 'auto' */
+export interface TouchEffectOptions {
+  /** 主题名或 auto 按日期自动匹配或 random 随机选择 */
   theme?: string;
-  /** 运行时注册的自定义主题 */
-  customThemes?: ThemeAssets[];
-  /** 拖尾激活延迟（毫秒），默认 100 */
+  /** 运行时注册的自定义主题列表 */
+  customThemes?: ThemeDefinition[];
+  /** 缩放倍率乘在主题缩放上 */
+  scale?: number;
+  /** 拖尾宽度相对粒子尺寸的额外比 */
+  trailWidthScale?: number;
+  /** 拖尾激活延迟毫秒数 */
   holdDelay?: number;
-  /** 拖尾粒子发射间隔（毫秒），默认 100 */
-  holdInterval?: number;
-  /** Canvas 层级，默认 2147483647 */
+  /** 画布层级 */
   zIndex?: number;
-  /** 是否替换页面光标，默认 true */
+  /** 是否替换页面光标 */
   replaceCursor?: boolean;
-  /** 是否禁用拖动拖尾，默认 false。点击爆裂不受影响 */
+  /** 禁用点击特效 */
+  disableClick?: boolean;
+  /** 禁用拖动拖尾点击特效不受影响 */
   disableTrail?: boolean;
-  /** 是否静默控制台日志，默认 false */
+  /** 是否静默控制台日志 */
   silent?: boolean;
+  /** 渲染后端选择 */
+  backend?: 'auto' | 'webgl2' | 'canvas';
 }
 
 /** 内部解析后的配置 */
 export interface ResolvedConfig {
   themeName: string;
-  customThemes: ThemeAssets[];
+  customThemes: ThemeDefinition[];
+  scale: number;
+  trailWidthScale: number;
   holdDelay: number;
-  holdInterval: number;
   zIndex: number;
   replaceCursor: boolean;
+  disableClick: boolean;
   disableTrail: boolean;
   silent: boolean;
+  backend: 'auto' | 'webgl2' | 'canvas';
 }

@@ -1,6 +1,54 @@
+# Dependencies
 node_modules/
+.pnpm-store/
+
+# Build output
 dist/
+.astro/
+*.tsbuildinfo
+
+# Generated data
+assets/shader.json
+assets/effect.json
+output/
+ResourceTool/
+tools/**/bin/
+tools/**/obj/
+
+# Demo generated files
+demo/public/index.esm.min.js
+demo/public/assets/
+
+# Logs
 *.log
-.DS_Store
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Caches
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.eslintcache
+.vite/
+
+# Test artifacts
+tests/
+
+# Editor and OS
 .vscode/
-tests/.cache/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini

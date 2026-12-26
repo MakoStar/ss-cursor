@@ -1,0 +1,69 @@
+Custom License based on CC BY-NC 4.0
+====================================
+
+Copyright (c) 2026 makostar
+
+This project is licensed under a custom license based on the Creative Commons
+Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
+
+License text and summary:
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+https://creativecommons.org/licenses/by-nc/4.0/
+
+1. Project Code and Original Content
+
+All original source code, build scripts, documentation, and programmatically
+generated demo assets in this repository (including the demo theme assets under
+demo/assets/themes/customs/) are licensed under CC BY-NC 4.0, subject to the
+following terms:
+
+- Attribution: You must give appropriate credit to makostar and this project
+  (@makostar/ss-cursor), provide a link to the license, and indicate if changes were made.
+- Non-Commercial: You may not use the material for commercial purposes.
+- No Additional Restrictions: You may not apply legal terms or technological
+  measures that legally restrict others from doing anything the license permits.
+- ShareAlike is not required, but modified versions must keep this notice and
+  clearly state that changes were made.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+2. Game Assets and Image Resources Exclusion
+
+The following materials are NOT original works of this project and are NOT
+licensed under CC BY-NC 4.0:
+
+- Game-extracted textures, images, sprites, cursors, and other art assets under
+  assets/themes/ and assets/images/.
+- Game-extracted effect data, shader data, and parameter files such as
+  assets/effect.json, assets/shader.json, output/, and the generated parameter
+  definitions under src/themes/ derived from the game data.
+- Any other game resources, trademarks, names, and related intellectual
+  property obtained from StellaSora (星塔旅人).
+
+All game assets and image resources remain the property of their respective
+copyright holders, including the original game developer, publisher, and
+licensors. They are included or referenced solely for non-commercial learning,
+technical research, reverse-engineering study, and interoperability research.
+They must not be used for commercial purposes, redistribution for profit, or
+any activity that infringes the rights of the copyright holders. If you are a
+rights holder and believe any material should be removed, please contact the
+repository owner and it will be removed promptly.
+
+3. Third-Party Tools and Dependencies
+
+Third-party tools, libraries, and dependencies used by or referenced in this
+project (including but not limited to UnityPy, Pillow, ResourceFetcher, Node.js,
+pnpm, Rollup, TypeScript, and Astro) are governed by their own respective
+licenses. This project does not claim ownership over them.
+
+4. Commercial Use
+
+Commercial use of this project's original code or content requires prior
+written permission from the copyright holder and may additionally require
+separate authorization from the game rights holders for any game-derived
+assets, data, trademarks, or related materials.
