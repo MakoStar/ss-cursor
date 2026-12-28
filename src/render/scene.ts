@@ -151,6 +151,11 @@ export class SlideEffect {
     }
   }
 
+  /** 是否处于激活状态 */
+  get isActive(): boolean {
+    return this.active;
+  }
+
   /** 抬起结束 */
   end(): void {
     this.active = false;

@@ -47,29 +47,6 @@ export const CUSTOM_THEME_PRESETS: CustomThemeSpec[] = [
 /** 自定义主题默认参数 */
 export const DEFAULT_CUSTOM_PARAMS: CustomThemeParams = CUSTOM_THEME_PRESETS[0].params;
 
-const CUSTOM_ASSET_FILES: Record<string, string> = {
-  ring: 'fx_aurora_ring.png',
-  core: 'fx_aurora_core.png',
-  shard: 'fx_aurora_shard.png',
-  trail: 'fx_aurora_trail.png',
-  cursor: 'fx_aurora_cursor.png',
-  pointer: 'fx_aurora_pointer.png',
-};
-
-/** 取自定义主题静态主图或动态生成 */
-function resolveCustomSprites(params: CustomThemeParams): Record<string, string> {
-  const isDefault = JSON.stringify(params) === JSON.stringify(DEFAULT_CUSTOM_PARAMS);
-  if (isDefault && typeof document !== 'undefined') {
-    const base = new URL(`assets/themes/customs/${CUSTOM_THEME_NAME}/`, document.baseURI);
-    const out: Record<string, string> = {};
-    for (const [key, file] of Object.entries(CUSTOM_ASSET_FILES)) {
-      out[key] = new URL(file, base).href;
-    }
-    return out;
-  }
-  return buildCustomSprites(params);
-}
-
 const TAU = Math.PI * 2;
 
 /** 白色常量起点 */
@@ -90,7 +67,7 @@ const WHITE = {
 /** 构建测试自定义主题 */
 export function buildCustomTheme(spec: CustomThemeSpec): ThemeDefinition {
   const params = spec.params;
-  const sprites = resolveCustomSprites(params);
+  const sprites = buildCustomSprites(params);
   const primary = hexToUnit(params.primary);
   const secondary = hexToUnit(params.secondary);
   const accent = hexToUnit(params.accent);

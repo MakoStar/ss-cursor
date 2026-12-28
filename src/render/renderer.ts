@@ -29,6 +29,10 @@ export class Renderer {
   private clicks: { fx: ClickEffect; downTime: number }[] = [];
   private clickPool: { fx: ClickEffect; downTime: number }[] = [];
   private slide: SlideEffect | null = null;
+  private touchId: number | null = null;
+  private pointerX = 0;
+  private pointerY = 0;
+  private hasPointer = false;
 
   private raf = 0;
   private lastT = 0;
@@ -115,11 +119,16 @@ export class Renderer {
     if (config.replaceCursor) this.applyCursor();
 
     this.resize();
+    this.ensureAlwaysTrail();
     window.addEventListener('resize', this.handleResize);
     window.addEventListener('pointerdown', this.handlePointerDown);
     window.addEventListener('pointermove', this.handlePointerMove, { passive: true });
     window.addEventListener('pointerup', this.handlePointerUp);
     window.addEventListener('pointercancel', this.handlePointerUp);
+    window.addEventListener('touchstart', this.handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', this.handleTouchMove, { passive: true });
+    window.addEventListener('touchend', this.handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', this.handleTouchEnd, { passive: true });
     window.addEventListener('blur', this.handleBlur);
     document.addEventListener('visibilitychange', this.handleVisibility);
     window.addEventListener('beforeunload', this.handleBeforeUnload);
@@ -133,6 +142,7 @@ export class Renderer {
   block(enabled: boolean): void {
     this.blocked = enabled;
     if (enabled) this.slide?.end();
+    else this.ensureAlwaysTrail();
   }
 
   /** 清空活动与池化实例 */
@@ -143,6 +153,7 @@ export class Renderer {
     this.clickPool = [];
     this.slide?.destroy();
     this.slide = null;
+    this.ensureAlwaysTrail();
   }
 
   /** 在指定坐标触发一次点击特效 */
@@ -160,36 +171,71 @@ export class Renderer {
         item.fx.destroy();
       }
       if (!fx) fx = new ClickEffect(this.theme.click, this.theme.sprites);
-      fx.trigger(x, y);
+      fx.trigger(x * this.DPR, y * this.DPR);
       this.clicks.push({ fx, downTime: now });
     } catch (err) {
       logError('trigger failed', err);
     }
   }
 
+  /** 创建拖尾场景 */
+  private createSlide(): SlideEffect {
+    return new SlideEffect(
+      this.theme.trail,
+      this.theme.sprites,
+      this.config.alwaysTrail ? 0 : this.config.holdDelay / 1000,
+    );
+  }
+
+  /** 保持始终开启的拖尾处于运行状态 */
+  private ensureAlwaysTrail(x?: number, y?: number): void {
+    if (!this.config.alwaysTrail || this.config.disableTrail || this.blocked || this.destroyed) return;
+    if (!this.slide) this.slide = this.createSlide();
+    if (this.slide.isActive) return;
+    const px = x ?? (this.hasPointer ? this.pointerX : this.canvas.width / 2);
+    const py = y ?? (this.hasPointer ? this.pointerY : this.canvas.height / 2);
+    this.slide.begin(px, py);
+  }
+
   /** 程序化开始拖动 */
   beginDrag(x: number, y: number): void {
     if (this.destroyed || this.blocked || this.config.disableTrail) return;
-    if (!this.slide) {
-      this.slide = new SlideEffect(
-        this.theme.trail,
-        this.theme.sprites,
-        this.config.holdDelay / 1000,
-      );
+    const px = x * this.DPR;
+    const py = y * this.DPR;
+    this.pointerX = px;
+    this.pointerY = py;
+    this.hasPointer = true;
+    if (this.config.alwaysTrail) {
+      const wasActive = this.slide?.isActive ?? false;
+      this.ensureAlwaysTrail(px, py);
+      if (wasActive) this.slide?.move(px, py);
+      return;
     }
-    this.slide.begin(x, y);
+    if (!this.slide) this.slide = this.createSlide();
+    this.slide.begin(px, py);
   }
 
   /** 程序化更新拖动位置 */
   moveDrag(x: number, y: number): void {
     if (this.destroyed || this.config.disableTrail) return;
+    const px = x * this.DPR;
+    const py = y * this.DPR;
+    this.pointerX = px;
+    this.pointerY = py;
+    this.hasPointer = true;
+    if (this.config.alwaysTrail) {
+      const wasActive = this.slide?.isActive ?? false;
+      this.ensureAlwaysTrail(px, py);
+      if (wasActive) this.slide?.move(px, py);
+      return;
+    }
     if (!this.slide) return;
-    this.slide.move(x, y);
+    this.slide.move(px, py);
   }
 
   /** 程序化结束拖动 */
   endDrag(): void {
-    if (this.destroyed) return;
+    if (this.destroyed || this.config.alwaysTrail) return;
     this.slide?.end();
   }
 
@@ -205,31 +251,52 @@ export class Renderer {
   private handleResize = (): void => this.resize();
 
   private handlePointerDown = (e: PointerEvent): void => {
-    if (e.button !== 0 || this.blocked) return;
+    if (e.pointerType === 'touch' || e.button !== 0 || this.blocked) return;
     this.trigger(e.clientX, e.clientY);
-    if (this.config.disableTrail) return;
-
-    if (!this.slide) {
-      this.slide = new SlideEffect(
-        this.theme.trail,
-        this.theme.sprites,
-        this.config.holdDelay / 1000,
-      );
-    }
-    this.slide.begin(e.clientX, e.clientY);
+    this.beginDrag(e.clientX, e.clientY);
   };
 
   private handlePointerMove = (e: PointerEvent): void => {
-    if (!this.slide) return;
-    this.slide.move(e.clientX, e.clientY);
+    if (e.pointerType === 'touch') return;
+    this.moveDrag(e.clientX, e.clientY);
   };
 
-  private handlePointerUp = (): void => {
-    this.slide?.end();
+  private handlePointerUp = (e: PointerEvent): void => {
+    if (e.pointerType === 'touch') return;
+    this.endDrag();
+  };
+
+  private findTouch(list: TouchList): Touch | null {
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].identifier === this.touchId) return list[i];
+    }
+    return null;
+  }
+
+  private handleTouchStart = (e: TouchEvent): void => {
+    if (this.blocked || this.touchId !== null || e.changedTouches.length === 0) return;
+    const touch = e.changedTouches[0];
+    this.touchId = touch.identifier;
+    this.trigger(touch.clientX, touch.clientY);
+    this.beginDrag(touch.clientX, touch.clientY);
+  };
+
+  private handleTouchMove = (e: TouchEvent): void => {
+    if (this.touchId === null) return;
+    const touch = this.findTouch(e.changedTouches);
+    if (touch) this.moveDrag(touch.clientX, touch.clientY);
+  };
+
+  private handleTouchEnd = (e: TouchEvent): void => {
+    if (this.touchId === null) return;
+    const touch = this.findTouch(e.changedTouches);
+    if (!touch) return;
+    this.touchId = null;
+    this.endDrag();
   };
 
   private handleBlur = (): void => {
-    this.slide?.end();
+    this.endDrag();
   };
 
   private handleVisibility = (): void => {
@@ -309,6 +376,10 @@ export class Renderer {
     window.removeEventListener('pointermove', this.handlePointerMove);
     window.removeEventListener('pointerup', this.handlePointerUp);
     window.removeEventListener('pointercancel', this.handlePointerUp);
+    window.removeEventListener('touchstart', this.handleTouchStart);
+    window.removeEventListener('touchmove', this.handleTouchMove);
+    window.removeEventListener('touchend', this.handleTouchEnd);
+    window.removeEventListener('touchcancel', this.handleTouchEnd);
     window.removeEventListener('blur', this.handleBlur);
     document.removeEventListener('visibilitychange', this.handleVisibility);
     window.removeEventListener('beforeunload', this.handleBeforeUnload);

@@ -58,6 +58,7 @@ export async function initDemo(): Promise<void> {
     replaceCursor: true,
     disableClick: false,
     disableTrail: false,
+    alwaysTrail: false,
     backend: 'auto',
   };
   const customSpecs = new Map<string, CustomThemeSpec>(
@@ -312,6 +313,7 @@ export async function initDemo(): Promise<void> {
         : '';
       status.innerHTML = `主题 <b>${label}</b> (${result.theme}) · 后端 ${result.backend}<br>`
         + `scale ${state.scale.toFixed(2)} · 拖尾 ${state.trailWidthScale.toFixed(2)} · hold ${state.holdDelay}ms`
+        + ` · 始终拖尾 ${state.alwaysTrail ? '开' : '关'}`
         + customLine
         + (randomTest ? '<br>随机轮播测试中' : '');
     } catch (err) {
@@ -459,14 +461,18 @@ export async function initDemo(): Promise<void> {
   }, { capture: true });
   /** 阻止拖拽已选文字触发原生拖放打断拖尾 */
   window.addEventListener('dragstart', (event) => event.preventDefault());
-  el('panel').addEventListener('pointerdown', (event) => {
+  /** 阻止面板控件触发全局特效 */
+  function stopPanelControl(event: Event): void {
     const target = event.target;
     if (target instanceof Element && target.closest('button, input, select, textarea, label, a')) {
       event.stopPropagation();
     }
-  });
+  }
+  el('panel').addEventListener('pointerdown', stopPanelControl);
+  el('panel').addEventListener('touchstart', stopPanelControl, { passive: true });
   const exportModal = el('exportModal');
   exportModal.addEventListener('pointerdown', (event) => event.stopPropagation());
+  exportModal.addEventListener('touchstart', (event) => event.stopPropagation(), { passive: true });
   exportModal.addEventListener('click', (event) => {
     if (event.target === exportModal) closeExportModal();
   });
@@ -513,6 +519,10 @@ export async function initDemo(): Promise<void> {
   });
   el<HTMLInputElement>('trailOn').addEventListener('change', (event) => {
     state.disableTrail = !(event.target as HTMLInputElement).checked;
+    void rebuild();
+  });
+  el<HTMLInputElement>('alwaysTrailOn').addEventListener('change', (event) => {
+    state.alwaysTrail = (event.target as HTMLInputElement).checked;
     void rebuild();
   });
   el<HTMLInputElement>('randomAuto').addEventListener('change', (event) => {
@@ -577,6 +587,7 @@ export async function initDemo(): Promise<void> {
     state.replaceCursor = true;
     state.disableClick = false;
     state.disableTrail = false;
+    state.alwaysTrail = false;
     state.backend = 'auto';
     cursorSource = 'theme';
     backdrop = BACKDROPS[0].name;
@@ -593,6 +604,7 @@ export async function initDemo(): Promise<void> {
     el<HTMLInputElement>('cursor').checked = true;
     el<HTMLInputElement>('clickOn').checked = true;
     el<HTMLInputElement>('trailOn').checked = true;
+    el<HTMLInputElement>('alwaysTrailOn').checked = false;
     el<HTMLInputElement>('randomAuto').checked = false;
     void rebuild();
   });

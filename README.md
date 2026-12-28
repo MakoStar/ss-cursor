@@ -61,6 +61,7 @@ fx.destroy();
 | `replaceCursor` | 是否替换页面光标，默认 `true` |
 | `disableClick` | 关闭点击特效，默认 `false` |
 | `disableTrail` | 关闭按住与拖动拖尾，点击特效不受影响，默认 `false` |
+| `alwaysTrail` | 始终开启拖尾，无需按住即可跟随指针并持续发射，默认 `false`；`disableTrail` 为 `true` 时不生效 |
 | `silent` | 关闭控制台日志，默认 `false` |
 
 

@@ -37,6 +37,7 @@ export interface RuntimeState {
   replaceCursor: boolean;
   disableClick: boolean;
   disableTrail: boolean;
+  alwaysTrail: boolean;
   backend: string;
 }
 

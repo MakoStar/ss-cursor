@@ -13,9 +13,8 @@ https://creativecommons.org/licenses/by-nc/4.0/
 1. Project Code and Original Content
 
 All original source code, build scripts, documentation, and programmatically
-generated demo assets in this repository (including the demo theme assets under
-demo/assets/themes/customs/) are licensed under CC BY-NC 4.0, subject to the
-following terms:
+generated demo assets in this repository are licensed under CC BY-NC 4.0,
+subject to the following terms:
 
 - Attribution: You must give appropriate credit to makostar and this project
   (@makostar/ss-cursor), provide a link to the license, and indicate if changes were made.

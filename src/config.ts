@@ -21,6 +21,7 @@ const DEFAULTS: ResolvedConfig = {
   replaceCursor: true,
   disableClick: false,
   disableTrail: false,
+  alwaysTrail: false,
   silent: false,
   backend: 'auto',
 };
@@ -38,6 +39,7 @@ export function resolveConfig(options?: TouchEffectOptions): ResolvedConfig {
     replaceCursor: options.replaceCursor ?? DEFAULTS.replaceCursor,
     disableClick: options.disableClick ?? DEFAULTS.disableClick,
     disableTrail: options.disableTrail ?? DEFAULTS.disableTrail,
+    alwaysTrail: options.alwaysTrail ?? DEFAULTS.alwaysTrail,
     silent: options.silent ?? DEFAULTS.silent,
     backend: options.backend ?? DEFAULTS.backend,
   };

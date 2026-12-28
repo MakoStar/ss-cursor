@@ -296,6 +296,8 @@ export interface TouchEffectOptions {
   disableClick?: boolean;
   /** 禁用拖动拖尾点击特效不受影响 */
   disableTrail?: boolean;
+  /** 始终开启拖尾无需按住即可跟随指针 */
+  alwaysTrail?: boolean;
   /** 是否静默控制台日志 */
   silent?: boolean;
   /** 渲染后端选择 */
@@ -313,6 +315,7 @@ export interface ResolvedConfig {
   replaceCursor: boolean;
   disableClick: boolean;
   disableTrail: boolean;
+  alwaysTrail: boolean;
   silent: boolean;
   backend: 'auto' | 'webgl2' | 'canvas';
 }
