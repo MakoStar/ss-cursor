@@ -34,10 +34,13 @@ export interface RuntimeState {
   scale: number;
   trailWidthScale: number;
   holdDelay: number;
-  replaceCursor: boolean;
-  disableClick: boolean;
-  disableTrail: boolean;
-  alwaysTrail: boolean;
+  gameCursor: boolean;
+  clickEffect: boolean;
+  trailEffect: boolean;
+  holdEffect: boolean;
+  colorTrail: boolean;
+  scatterTrail: boolean;
+  followTrail: boolean;
   backend: string;
 }
 

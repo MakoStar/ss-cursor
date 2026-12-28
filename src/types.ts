@@ -290,14 +290,20 @@ export interface TouchEffectOptions {
   holdDelay?: number;
   /** 画布层级 */
   zIndex?: number;
-  /** 是否替换页面光标 */
-  replaceCursor?: boolean;
-  /** 禁用点击特效 */
-  disableClick?: boolean;
-  /** 禁用拖动拖尾点击特效不受影响 */
-  disableTrail?: boolean;
-  /** 始终开启拖尾无需按住即可跟随指针 */
-  alwaysTrail?: boolean;
+  /** 是否启用游戏光标 */
+  gameCursor?: boolean;
+  /** 是否启用点击特效 */
+  clickEffect?: boolean;
+  /** 是否启用拖尾特效 */
+  trailEffect?: boolean;
+  /** 是否启用按住特效 */
+  holdEffect?: boolean;
+  /** 是否启用颜色拖尾 */
+  colorTrail?: boolean;
+  /** 是否启用散射拖尾 */
+  scatterTrail?: boolean;
+  /** 是否启用跟随拖尾 */
+  followTrail?: boolean;
   /** 是否静默控制台日志 */
   silent?: boolean;
   /** 渲染后端选择 */
@@ -312,10 +318,13 @@ export interface ResolvedConfig {
   trailWidthScale: number;
   holdDelay: number;
   zIndex: number;
-  replaceCursor: boolean;
-  disableClick: boolean;
-  disableTrail: boolean;
-  alwaysTrail: boolean;
+  gameCursor: boolean;
+  clickEffect: boolean;
+  trailEffect: boolean;
+  holdEffect: boolean;
+  colorTrail: boolean;
+  scatterTrail: boolean;
+  followTrail: boolean;
   silent: boolean;
   backend: 'auto' | 'webgl2' | 'canvas';
 }

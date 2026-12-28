@@ -55,13 +55,16 @@ fx.destroy();
 | `backend` | 渲染后端，`auto`（默认）、`webgl2`、`canvas` |
 | `customThemes` | 传入自定义主题定义即可加载自定义主题 |
 | `scale` | 整体缩放倍率，默认 `1` |
-| `trailWidthScale` | 拖动拖尾宽度倍率，默认 `1` |
-| `holdDelay` | 按住拖尾延迟毫秒数，默认 `0` |
+| `trailWidthScale` | 拖尾宽度倍率，默认 `1` |
+| `holdDelay` | 拖尾激活延迟毫秒数，默认 `0` |
 | `zIndex` | 特效画布层级 |
-| `replaceCursor` | 是否替换页面光标，默认 `true` |
-| `disableClick` | 关闭点击特效，默认 `false` |
-| `disableTrail` | 关闭按住与拖动拖尾，点击特效不受影响，默认 `false` |
-| `alwaysTrail` | 始终开启拖尾，无需按住即可跟随指针并持续发射，默认 `false`；`disableTrail` 为 `true` 时不生效 |
+| `gameCursor` | 是否启用游戏光标，默认 `true` |
+| `clickEffect` | 是否启用点击特效，默认 `true` |
+| `trailEffect` | 是否启用拖尾特效，默认 `true` |
+| `holdEffect` | 是否启用按住特效，默认 `true` |
+| `colorTrail` | 是否启用颜色拖尾，默认 `true` |
+| `scatterTrail` | 是否启用散射拖尾，默认 `true` |
+| `followTrail` | 是否启用跟随拖尾，无需按住即可跟随指针并包含拖尾轨迹与移动粒子层，静止时不持续发射按住特效，默认 `false`；`trailEffect` 为 `false` 时不生效，可用 `colorTrail`、`scatterTrail` 单独控制对应层 |
 | `silent` | 关闭控制台日志，默认 `false` |
 
 

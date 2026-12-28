@@ -116,10 +116,10 @@ export class Renderer {
     }
     this.backend = backend;
 
-    if (config.replaceCursor) this.applyCursor();
+    if (config.gameCursor) this.applyCursor();
 
     this.resize();
-    this.ensureAlwaysTrail();
+    this.ensureFollowTrail();
     window.addEventListener('resize', this.handleResize);
     window.addEventListener('pointerdown', this.handlePointerDown);
     window.addEventListener('pointermove', this.handlePointerMove, { passive: true });
@@ -141,8 +141,8 @@ export class Renderer {
   /** 屏蔽特效 */
   block(enabled: boolean): void {
     this.blocked = enabled;
-    if (enabled) this.slide?.end();
-    else this.ensureAlwaysTrail();
+    if (enabled) this.slide?.hide();
+    else this.ensureFollowTrail();
   }
 
   /** 清空活动与池化实例 */
@@ -153,12 +153,12 @@ export class Renderer {
     this.clickPool = [];
     this.slide?.destroy();
     this.slide = null;
-    this.ensureAlwaysTrail();
+    this.ensureFollowTrail();
   }
 
   /** 在指定坐标触发一次点击特效 */
   trigger(x: number, y: number): void {
-    if (this.destroyed || this.blocked || this.config.disableClick || this.clicks.length >= MAX_CLICK_EFFECTS) return;
+    if (this.destroyed || this.blocked || !this.config.clickEffect || this.clicks.length >= MAX_CLICK_EFFECTS) return;
     try {
       const now = performance.now() / 1000;
       let fx: ClickEffect | null = null;
@@ -180,62 +180,56 @@ export class Renderer {
 
   /** 创建拖尾场景 */
   private createSlide(): SlideEffect {
+    const trailOn = this.config.trailEffect;
     return new SlideEffect(
       this.theme.trail,
       this.theme.sprites,
-      this.config.alwaysTrail ? 0 : this.config.holdDelay / 1000,
+      this.config.holdDelay / 1000,
+      trailOn && this.config.followTrail,
+      this.config.holdEffect,
+      trailOn && this.config.colorTrail,
+      trailOn && this.config.scatterTrail,
     );
   }
 
-  /** 保持始终开启的拖尾处于运行状态 */
-  private ensureAlwaysTrail(x?: number, y?: number): void {
-    if (!this.config.alwaysTrail || this.config.disableTrail || this.blocked || this.destroyed) return;
+  /** 保持跟随拖尾处于运行状态 */
+  private ensureFollowTrail(x?: number, y?: number): void {
+    if (!this.config.followTrail || !this.config.trailEffect || this.blocked || this.destroyed) return;
     if (!this.slide) this.slide = this.createSlide();
-    if (this.slide.isActive) return;
+    if (this.slide.isVisible) return;
     const px = x ?? (this.hasPointer ? this.pointerX : this.canvas.width / 2);
     const py = y ?? (this.hasPointer ? this.pointerY : this.canvas.height / 2);
-    this.slide.begin(px, py);
+    this.slide.startAlways(px, py);
   }
 
   /** 程序化开始拖动 */
   beginDrag(x: number, y: number): void {
-    if (this.destroyed || this.blocked || this.config.disableTrail) return;
+    if (this.destroyed || this.blocked || (!this.config.trailEffect && !this.config.holdEffect)) return;
     const px = x * this.DPR;
     const py = y * this.DPR;
     this.pointerX = px;
     this.pointerY = py;
     this.hasPointer = true;
-    if (this.config.alwaysTrail) {
-      const wasActive = this.slide?.isActive ?? false;
-      this.ensureAlwaysTrail(px, py);
-      if (wasActive) this.slide?.move(px, py);
-      return;
-    }
     if (!this.slide) this.slide = this.createSlide();
     this.slide.begin(px, py);
   }
 
   /** 程序化更新拖动位置 */
   moveDrag(x: number, y: number): void {
-    if (this.destroyed || this.config.disableTrail) return;
+    if (this.destroyed || (!this.config.trailEffect && !this.config.holdEffect)) return;
     const px = x * this.DPR;
     const py = y * this.DPR;
     this.pointerX = px;
     this.pointerY = py;
     this.hasPointer = true;
-    if (this.config.alwaysTrail) {
-      const wasActive = this.slide?.isActive ?? false;
-      this.ensureAlwaysTrail(px, py);
-      if (wasActive) this.slide?.move(px, py);
-      return;
-    }
+    if (this.config.followTrail) this.ensureFollowTrail(px, py);
     if (!this.slide) return;
     this.slide.move(px, py);
   }
 
   /** 程序化结束拖动 */
   endDrag(): void {
-    if (this.destroyed || this.config.alwaysTrail) return;
+    if (this.destroyed) return;
     this.slide?.end();
   }
 

@@ -55,10 +55,13 @@ export async function initDemo(): Promise<void> {
     scale: 1,
     trailWidthScale: 1,
     holdDelay: 0,
-    replaceCursor: true,
-    disableClick: false,
-    disableTrail: false,
-    alwaysTrail: false,
+    gameCursor: true,
+    clickEffect: true,
+    trailEffect: true,
+    holdEffect: true,
+    colorTrail: true,
+    scatterTrail: true,
+    followTrail: false,
     backend: 'auto',
   };
   const customSpecs = new Map<string, CustomThemeSpec>(
@@ -313,7 +316,7 @@ export async function initDemo(): Promise<void> {
         : '';
       status.innerHTML = `主题 <b>${label}</b> (${result.theme}) · 后端 ${result.backend}<br>`
         + `scale ${state.scale.toFixed(2)} · 拖尾 ${state.trailWidthScale.toFixed(2)} · hold ${state.holdDelay}ms`
-        + ` · 始终拖尾 ${state.alwaysTrail ? '开' : '关'}`
+        + ` · 按住特效 ${state.holdEffect ? '开' : '关'} · 跟随拖尾 ${state.followTrail ? '开' : '关'}`
         + customLine
         + (randomTest ? '<br>随机轮播测试中' : '');
     } catch (err) {
@@ -509,20 +512,32 @@ export async function initDemo(): Promise<void> {
     state.backend = (event.target as HTMLSelectElement).value;
     void rebuild();
   });
-  el<HTMLInputElement>('cursor').addEventListener('change', (event) => {
-    state.replaceCursor = (event.target as HTMLInputElement).checked;
+  el<HTMLInputElement>('gameCursor').addEventListener('change', (event) => {
+    state.gameCursor = (event.target as HTMLInputElement).checked;
     void rebuild();
   });
   el<HTMLInputElement>('clickOn').addEventListener('change', (event) => {
-    state.disableClick = !(event.target as HTMLInputElement).checked;
+    state.clickEffect = (event.target as HTMLInputElement).checked;
     void rebuild();
   });
   el<HTMLInputElement>('trailOn').addEventListener('change', (event) => {
-    state.disableTrail = !(event.target as HTMLInputElement).checked;
+    state.trailEffect = (event.target as HTMLInputElement).checked;
     void rebuild();
   });
-  el<HTMLInputElement>('alwaysTrailOn').addEventListener('change', (event) => {
-    state.alwaysTrail = (event.target as HTMLInputElement).checked;
+  el<HTMLInputElement>('holdOn').addEventListener('change', (event) => {
+    state.holdEffect = (event.target as HTMLInputElement).checked;
+    void rebuild();
+  });
+  el<HTMLInputElement>('colorTrailOn').addEventListener('change', (event) => {
+    state.colorTrail = (event.target as HTMLInputElement).checked;
+    void rebuild();
+  });
+  el<HTMLInputElement>('scatterTrailOn').addEventListener('change', (event) => {
+    state.scatterTrail = (event.target as HTMLInputElement).checked;
+    void rebuild();
+  });
+  el<HTMLInputElement>('followTrailOn').addEventListener('change', (event) => {
+    state.followTrail = (event.target as HTMLInputElement).checked;
     void rebuild();
   });
   el<HTMLInputElement>('randomAuto').addEventListener('change', (event) => {
@@ -584,10 +599,13 @@ export async function initDemo(): Promise<void> {
     state.scale = 1;
     state.trailWidthScale = 1;
     state.holdDelay = 0;
-    state.replaceCursor = true;
-    state.disableClick = false;
-    state.disableTrail = false;
-    state.alwaysTrail = false;
+    state.gameCursor = true;
+    state.clickEffect = true;
+    state.trailEffect = true;
+    state.holdEffect = true;
+    state.colorTrail = true;
+    state.scatterTrail = true;
+    state.followTrail = false;
     state.backend = 'auto';
     cursorSource = 'theme';
     backdrop = BACKDROPS[0].name;
@@ -601,10 +619,13 @@ export async function initDemo(): Promise<void> {
     el('holdValue').textContent = '0ms';
     el<HTMLSelectElement>('backend').value = 'auto';
     el<HTMLSelectElement>('cursorSource').value = 'theme';
-    el<HTMLInputElement>('cursor').checked = true;
+    el<HTMLInputElement>('gameCursor').checked = true;
     el<HTMLInputElement>('clickOn').checked = true;
     el<HTMLInputElement>('trailOn').checked = true;
-    el<HTMLInputElement>('alwaysTrailOn').checked = false;
+    el<HTMLInputElement>('holdOn').checked = true;
+    el<HTMLInputElement>('colorTrailOn').checked = true;
+    el<HTMLInputElement>('scatterTrailOn').checked = true;
+    el<HTMLInputElement>('followTrailOn').checked = false;
     el<HTMLInputElement>('randomAuto').checked = false;
     void rebuild();
   });

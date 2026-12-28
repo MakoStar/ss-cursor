@@ -84,13 +84,24 @@ export class SlideEffect {
   /** 隐藏时暂停 */
   private hidden = true;
   private heldTime = 0;
+  private emittersStarted = false;
+  private lastX = 0;
+  private lastY = 0;
+  private movingTime = 0;
 
   constructor(
     entries: ParticleSystemEntry[],
     sprites: SpriteMap,
     private activationDelay: number,
+    private followTrail = false,
+    private holdEffect = true,
+    private colorTrail = true,
+    private scatterTrail = true,
   ) {
     for (const entry of entries) {
+      const isEmitter = entry.renderMode !== 5;
+      if (isEmitter && !this.scatterTrail && !this.holdEffect) continue;
+      if (!isEmitter && !this.colorTrail) continue;
       const ps = new Ps(entry);
       ps.sprite = sprites[entry.texture] ?? null;
       this.systems.push(ps);
@@ -130,13 +141,22 @@ export class SlideEffect {
     }
   }
 
-  /** 按下开始 */
-  begin(x: number, y: number): void {
-    this.active = true;
+  /** 初始化始终开启的拖尾 */
+  startAlways(x: number, y: number): void {
+    this.active = false;
     this.hidden = false;
     this.heldTime = 0;
+    this.movingTime = 0;
+    this.lastX = x;
+    this.lastY = y;
+    this.emittersStarted = false;
     for (const ps of this.systems) {
-      ps.trigger(x, y);
+      if (ps.drawsParticles) {
+        ps.trigger(x, y);
+        this.emittersStarted = true;
+      } else {
+        ps.setPosition(x, y);
+      }
     }
     for (const r of this.trails) {
       r.trail.reset();
@@ -144,20 +164,62 @@ export class SlideEffect {
     }
   }
 
+  /** 按下开始 */
+  begin(x: number, y: number): void {
+    this.active = true;
+    this.hidden = false;
+    this.heldTime = 0;
+    this.movingTime = 0;
+    this.lastX = x;
+    this.lastY = y;
+    if (this.followTrail) {
+      for (const ps of this.systems) {
+        if (ps.drawsParticles) {
+          ps.trigger(x, y);
+          this.emittersStarted = true;
+        } else {
+          ps.setPosition(x, y);
+        }
+      }
+      for (const r of this.trails) r.trail.push(x, y);
+      return;
+    }
+    for (const ps of this.systems) {
+      ps.trigger(x, y);
+    }
+    this.emittersStarted = true;
+    for (const r of this.trails) {
+      r.trail.reset();
+      r.trail.push(x, y);
+    }
+  }
+
   move(x: number, y: number): void {
+    const dx = x - this.lastX;
+    const dy = y - this.lastY;
+    if (dx * dx + dy * dy > 0.01) this.movingTime = 0.08;
+    this.lastX = x;
+    this.lastY = y;
     for (const ps of this.systems) ps.setPosition(x, y);
-    if (this.heldTime >= this.activationDelay) {
+    if (this.followTrail || this.heldTime >= this.activationDelay) {
       for (const r of this.trails) r.trail.push(x, y);
     }
   }
 
-  /** 是否处于激活状态 */
-  get isActive(): boolean {
-    return this.active;
+  /** 是否正在显示 */
+  get isVisible(): boolean {
+    return !this.hidden;
   }
 
   /** 抬起结束 */
   end(): void {
+    this.active = false;
+    for (const ps of this.systems) ps.stop();
+    if (!this.followTrail) this.hidden = true;
+  }
+
+  /** 强制隐藏 */
+  hide(): void {
     this.active = false;
     this.hidden = true;
     for (const ps of this.systems) ps.stop();
@@ -167,8 +229,16 @@ export class SlideEffect {
   update(dt: number, scale: number, trailWidthScale: number): void {
     if (this.hidden) return;
     if (this.active) this.heldTime += dt;
-    const emitting = this.active && this.heldTime >= this.activationDelay;
-    for (const ps of this.systems) ps.update(dt, scale, emitting);
+    if (this.movingTime > 0) this.movingTime = Math.max(0, this.movingTime - dt);
+    const ready = this.active && this.heldTime >= this.activationDelay;
+    const trailEmit = this.scatterTrail && this.movingTime > 0;
+    const holdEmit = ready && this.holdEffect;
+    const emitting = this.followTrail
+      ? trailEmit || holdEmit
+      : ready && (holdEmit || trailEmit);
+    for (const ps of this.systems) {
+      if (!ps.drawsParticles || this.emittersStarted) ps.update(dt, scale, emitting);
+    }
     for (const r of this.trails) {
       r.trail.setWidth(r.baseWidth * scale * trailWidthScale);
       r.trail.update(dt);
@@ -202,5 +272,6 @@ export class SlideEffect {
     for (const ps of this.systems) ps.reset();
     this.systems = [];
     this.trails = [];
+    this.emittersStarted = false;
   }
 }
