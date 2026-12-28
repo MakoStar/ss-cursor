@@ -1,4 +1,5 @@
 import { CUSTOM_THEME_PRESETS } from './custom-theme';
+import { localizeLabel, t } from './i18n';
 import type { DemoThemeMeta, TouchModule } from './types';
 
 /** 加载演示使用的特效库 */
@@ -28,6 +29,6 @@ export function buildThemeCatalog(mod: TouchModule): DemoThemeMeta[] {
 
 /** 主题展示文本 */
 export function themeDisplayName(theme: DemoThemeMeta): string {
-  if (theme.custom) return `自定义 · ${theme.label}`;
+  if (theme.custom) return t('theme.custom', { label: localizeLabel(theme.label) });
   return theme.year ? `${theme.year} ${theme.label}` : theme.label;
 }

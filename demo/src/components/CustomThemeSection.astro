@@ -1,43 +1,43 @@
 <section class="section" id="customSection">
   <div class="section-head">
-    <span>自定义主题 · <span id="customTitle">测试</span></span>
+    <span><span data-i18n="custom.heading">自定义主题 ·</span> <span id="customTitle">测试</span></span>
     <span class="badge" id="customBadge">可调</span>
   </div>
-  <div class="hint">仅对自定义主题生效，调整后会自动切换到测试</div>
+  <div class="hint" data-i18n="custom.hint">仅对自定义主题生效，调整后会自动切换到测试</div>
 
   <div class="color-row">
     <label class="color-item">
-      <span>主色 <b id="ctPrimaryValue">#5eead4</b></span>
+      <span><span data-i18n="custom.primary">主色</span> <b id="ctPrimaryValue">#5eead4</b></span>
       <input type="color" id="ctPrimary" value="#5eead4" />
     </label>
     <label class="color-item">
-      <span>辅色 <b id="ctSecondaryValue">#818cf8</b></span>
+      <span><span data-i18n="custom.secondary">辅色</span> <b id="ctSecondaryValue">#818cf8</b></span>
       <input type="color" id="ctSecondary" value="#818cf8" />
     </label>
     <label class="color-item">
-      <span>点缀色 <b id="ctAccentValue">#f0abfc</b></span>
+      <span><span data-i18n="custom.accent">点缀色</span> <b id="ctAccentValue">#f0abfc</b></span>
       <input type="color" id="ctAccent" value="#f0abfc" />
     </label>
   </div>
 
   <div class="row-inline">
-    <label for="ctShape">中心图形</label>
+    <label for="ctShape" data-i18n="custom.centerShape">中心图形</label>
     <select id="ctShape">
-      <option value="star">星芒</option>
-      <option value="prism">棱镜</option>
-      <option value="flower">花灵</option>
+      <option value="star" data-i18n="custom.shape.star">星芒</option>
+      <option value="prism" data-i18n="custom.shape.prism">棱镜</option>
+      <option value="flower" data-i18n="custom.shape.flower">花灵</option>
     </select>
   </div>
   <div class="row-inline">
-    <label for="ctShardShape">碎片图形</label>
+    <label for="ctShardShape" data-i18n="custom.shardShape">碎片图形</label>
     <select id="ctShardShape">
-      <option value="shard">晶屑</option>
-      <option value="petal">花瓣</option>
-      <option value="diamond">菱晶</option>
+      <option value="shard" data-i18n="custom.shard.shard">晶屑</option>
+      <option value="petal" data-i18n="custom.shard.petal">花瓣</option>
+      <option value="diamond" data-i18n="custom.shard.diamond">菱晶</option>
     </select>
   </div>
   <div class="row-inline">
-    <label for="ctTextureSize">贴图尺寸</label>
+    <label for="ctTextureSize" data-i18n="custom.textureSize">贴图尺寸</label>
     <select id="ctTextureSize">
       <option value="128">128</option>
       <option value="256" selected>256</option>
@@ -46,73 +46,73 @@
 
   <div class="param-grid">
     <div class="row">
-      <label for="ctRing">环形粗细 <b id="ctRingValue">0.14</b></label>
+      <label for="ctRing"><span data-i18n="custom.ring">环形粗细</span> <b id="ctRingValue">0.14</b></label>
       <input type="range" id="ctRing" min="0.05" max="0.35" step="0.01" value="0.14" />
     </div>
     <div class="row">
-      <label for="ctGlow">光晕强度 <b id="ctGlowValue">0.90</b></label>
+      <label for="ctGlow"><span data-i18n="custom.glow">光晕强度</span> <b id="ctGlowValue">0.90</b></label>
       <input type="range" id="ctGlow" min="0" max="1" step="0.05" value="0.9" />
     </div>
     <div class="row">
-      <label for="ctShardCount">碎片数量 <b id="ctShardCountValue">12</b></label>
+      <label for="ctShardCount"><span data-i18n="custom.shardCount">碎片数量</span> <b id="ctShardCountValue">12</b></label>
       <input type="range" id="ctShardCount" min="4" max="28" step="1" value="12" />
     </div>
     <div class="row">
-      <label for="ctShardSpeed">碎片速度 <b id="ctShardSpeedValue">140</b></label>
+      <label for="ctShardSpeed"><span data-i18n="custom.shardSpeed">碎片速度</span> <b id="ctShardSpeedValue">140</b></label>
       <input type="range" id="ctShardSpeed" min="40" max="260" step="5" value="140" />
     </div>
   </div>
 
-  <div class="sub-head">拖尾效果</div>
+  <div class="sub-head" data-i18n="custom.trailEffect">拖尾效果</div>
   <div class="color-row single">
     <label class="color-item">
-      <span>拖尾颜色 <b id="ctTrailColorValue">#5eead4</b></span>
+      <span><span data-i18n="custom.trailColor">拖尾颜色</span> <b id="ctTrailColorValue">#5eead4</b></span>
       <input type="color" id="ctTrailColor" value="#5eead4" />
     </label>
   </div>
   <div class="param-grid">
     <div class="row">
-      <label for="ctTrailWidth">拖尾宽度 <b id="ctTrailWidthValue">11</b></label>
+      <label for="ctTrailWidth"><span data-i18n="custom.trailWidth">拖尾宽度</span> <b id="ctTrailWidthValue">11</b></label>
       <input type="range" id="ctTrailWidth" min="4" max="24" step="1" value="11" />
     </div>
     <div class="row">
-      <label for="ctTrailLife">拖尾留存 <b id="ctTrailLifeValue">0.30s</b></label>
+      <label for="ctTrailLife"><span data-i18n="custom.trailLife">拖尾留存</span> <b id="ctTrailLifeValue">0.30s</b></label>
       <input type="range" id="ctTrailLife" min="0.3" max="1.6" step="0.05" value="0.3" />
     </div>
     <div class="row">
-      <label for="ctTrailSoft">拖尾柔边 <b id="ctTrailSoftValue">0.32</b></label>
+      <label for="ctTrailSoft"><span data-i18n="custom.trailSoft">拖尾柔边</span> <b id="ctTrailSoftValue">0.32</b></label>
       <input type="range" id="ctTrailSoft" min="0" max="1" step="0.01" value="0.32" />
     </div>
   </div>
 
   <div class="sub-head">
-    <span>按住发射器</span>
-    <label class="switch"><input type="checkbox" id="ctHoldEnabled" checked /><span>启用</span></label>
+    <span data-i18n="custom.holdEmitter">按住发射器</span>
+    <label class="switch"><input type="checkbox" id="ctHoldEnabled" checked /><span data-i18n="custom.enabled">启用</span></label>
   </div>
   <div class="color-row single">
     <label class="color-item">
-      <span>发射颜色 <b id="ctEmitColorValue">#f0abfc</b></span>
+      <span><span data-i18n="custom.emitColor">发射颜色</span> <b id="ctEmitColorValue">#f0abfc</b></span>
       <input type="color" id="ctEmitColor" value="#f0abfc" />
     </label>
   </div>
   <div class="param-grid">
     <div class="row">
-      <label for="ctEmitRate">发射速率 <b id="ctEmitRateValue">11</b></label>
+      <label for="ctEmitRate"><span data-i18n="custom.emitRate">发射速率</span> <b id="ctEmitRateValue">11</b></label>
       <input type="range" id="ctEmitRate" min="0" max="30" step="1" value="11" />
     </div>
     <div class="row">
-      <label for="ctEmitSpeed">发射速度 <b id="ctEmitSpeedValue">15</b></label>
+      <label for="ctEmitSpeed"><span data-i18n="custom.emitSpeed">发射速度</span> <b id="ctEmitSpeedValue">15</b></label>
       <input type="range" id="ctEmitSpeed" min="4" max="60" step="1" value="15" />
     </div>
     <div class="row">
-      <label for="ctEmitSize">粒子大小 <b id="ctEmitSizeValue">10</b></label>
+      <label for="ctEmitSize"><span data-i18n="custom.emitSize">粒子大小</span> <b id="ctEmitSizeValue">10</b></label>
       <input type="range" id="ctEmitSize" min="4" max="24" step="1" value="10" />
     </div>
     <div class="row">
-      <label for="ctEmitLife">粒子寿命 <b id="ctEmitLifeValue">0.80s</b></label>
+      <label for="ctEmitLife"><span data-i18n="custom.emitLife">粒子寿命</span> <b id="ctEmitLifeValue">0.80s</b></label>
       <input type="range" id="ctEmitLife" min="0.2" max="1.6" step="0.05" value="0.8" />
     </div>
   </div>
 
-  <button class="btn wide" id="btnCustomReset" type="button">重置自定义参数</button>
+  <button class="btn wide" id="btnCustomReset" type="button" data-i18n="custom.reset">重置自定义参数</button>
 </section>

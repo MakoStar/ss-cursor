@@ -8,6 +8,7 @@ import {
 } from '../lib/custom-theme';
 import { byId } from '../lib/dom';
 import { EffectSession } from '../lib/effect-session';
+import { getLang, initI18n, localizeLabel, setLang, t, type Lang } from '../lib/i18n';
 import { buildThemeCatalog, loadTouchModule, themeDisplayName } from '../lib/theme-catalog';
 import type {
   CustomThemeParams,
@@ -38,6 +39,7 @@ async function inlineAsset(value: string): Promise<string> {
 
 /** 初始化演示页 */
 export async function initDemo(): Promise<void> {
+  initI18n();
   const mod = await loadTouchModule();
   const catalog = buildThemeCatalog(mod);
   const years = Array.from(
@@ -111,7 +113,7 @@ export async function initDemo(): Promise<void> {
   /** 更新自定义编辑区标题 */
   function updateCustomTitle(): void {
     const spec = customSpecs.get(activeCustomName);
-    el('customTitle').textContent = spec ? spec.label : '自定义';
+    el('customTitle').textContent = spec ? localizeLabel(spec.label) : t('filter.custom');
   }
 
   /** 更新面板头部当前主题与标记 */
@@ -119,14 +121,14 @@ export async function initDemo(): Promise<void> {
     const info = catalog.find((theme) => theme.name === current);
     el('themeLabel').textContent = info ? themeDisplayName(info) : current;
     el('yearBadge').textContent = yearFilter === 'all'
-      ? '全部主题'
+      ? t('filter.all')
       : yearFilter === 'custom'
-        ? '自定义'
+        ? t('filter.custom')
         : yearFilter === 'default'
-          ? '默认主题'
-          : `${yearFilter} 年`;
+          ? t('filter.default')
+          : t('filter.year', { year: yearFilter });
     updateCustomTitle();
-    el('customBadge').textContent = current === activeCustomName ? '当前' : '可调';
+    el('customBadge').textContent = current === activeCustomName ? t('custom.current') : t('custom.editable');
     el('customSection').classList.toggle('active', current === activeCustomName);
   }
 
@@ -135,9 +137,9 @@ export async function initDemo(): Promise<void> {
     const box = el('years');
     box.innerHTML = '';
     const options = [
-      { value: 'default', label: '默认主题' },
+      { value: 'default', label: t('filter.default') },
       ...years.map((year) => ({ value: year, label: year })),
-      { value: 'custom', label: '自定义' },
+      { value: 'custom', label: t('filter.custom') },
     ];
     for (const option of options) {
       const btn = document.createElement('button');
@@ -172,7 +174,7 @@ export async function initDemo(): Promise<void> {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `bg-btn${item.name === backdrop ? ' active' : ''}`;
-      btn.innerHTML = `<i style="background:${item.swatch}"></i>${item.label}`;
+      btn.innerHTML = `<i style="background:${item.swatch}"></i>${t(`backdrop.${item.name}`)}`;
       btn.onclick = () => {
         backdrop = item.name;
         applyBackdrop(item);
@@ -266,14 +268,14 @@ export async function initDemo(): Promise<void> {
     )});\ncursorFx.init();\n`;
     const area = el<HTMLTextAreaElement>('exportCode');
     area.value = code;
-    el('btnExportCopy').textContent = '复制代码';
+    el('btnExportCopy').textContent = t('modal.copyCode');
     const modal = el('exportModal');
     modal.hidden = false;
     area.focus({ preventScroll: true });
     area.setSelectionRange(0, 0);
     area.scrollTop = 0;
     area.scrollLeft = 0;
-    el('status').textContent = `已生成配置代码 ${theme.name}`;
+    el('status').textContent = t('status.exported', { theme: theme.name });
   }
 
   /** 复制导出的调用代码 */
@@ -287,7 +289,7 @@ export async function initDemo(): Promise<void> {
       area.select();
       document.execCommand('copy');
     }
-    button.textContent = '已复制';
+    button.textContent = t('modal.copied');
   }
 
   /** 关闭导出配置窗口 */
@@ -298,7 +300,7 @@ export async function initDemo(): Promise<void> {
   /** 销毁并重建特效实例 */
   async function rebuild(): Promise<void> {
     const status = el('status');
-    status.textContent = '加载中...';
+    status.textContent = t('status.loading');
     try {
       const result = await session.mount({
         theme: current,
@@ -310,18 +312,36 @@ export async function initDemo(): Promise<void> {
       const label = info ? themeDisplayName(info) : result.theme;
       const spec = customSpecs.get(current);
       const customLine = spec
-        ? `<br>自定义 ${spec.label} · 贴图 ${custom.textureSize} · 图 ${custom.imageShape}/${custom.shardShape}`
-          + ` · 碎片 ${custom.shardCount} · 拖尾 ${custom.trailColor}/${custom.trailWidth}/${custom.trailLife.toFixed(2)}s`
-          + ` · 按住 ${custom.holdEnabled ? `开 ${custom.emitColor} 速率 ${custom.emitRate}` : '关'}`
+        ? `<br>${t('status.custom')} ${localizeLabel(spec.label)} · ${t('status.texture')} ${custom.textureSize} · ${t('status.shape')} ${custom.imageShape}/${custom.shardShape}`
+          + ` · ${t('status.shards')} ${custom.shardCount} · ${t('status.trail')} ${custom.trailColor}/${custom.trailWidth}/${custom.trailLife.toFixed(2)}s`
+          + ` · ${t('status.hold')} ${custom.holdEnabled ? t('status.holdOn', { color: custom.emitColor, rate: custom.emitRate }) : t('status.off')}`
         : '';
-      status.innerHTML = `主题 <b>${label}</b> (${result.theme}) · 后端 ${result.backend}<br>`
-        + `scale ${state.scale.toFixed(2)} · 拖尾 ${state.trailWidthScale.toFixed(2)} · hold ${state.holdDelay}ms`
-        + ` · 按住特效 ${state.holdEffect ? '开' : '关'} · 跟随拖尾 ${state.followTrail ? '开' : '关'}`
+      status.innerHTML = `${t('status.theme')} <b>${label}</b> (${result.theme}) · ${t('status.backend')} ${result.backend}<br>`
+        + `scale ${state.scale.toFixed(2)} · ${t('status.trail')} ${state.trailWidthScale.toFixed(2)} · hold ${state.holdDelay}ms`
+        + ` · ${t('status.holdEffect')} ${state.holdEffect ? t('status.on') : t('status.off')} · ${t('status.followTrail')} ${state.followTrail ? t('status.on') : t('status.off')}`
         + customLine
-        + (randomTest ? '<br>随机轮播测试中' : '');
+        + (randomTest ? `<br>${t('status.random')}` : '');
     } catch (err) {
-      status.textContent = `初始化失败：${err instanceof Error ? err.message : String(err)}`;
+      status.textContent = t('status.failed', { msg: err instanceof Error ? err.message : String(err) });
     }
+  }
+
+  /** 同步折叠按钮无障碍文本 */
+  function updateCollapseLabel(): void {
+    const collapsed = el('panel').classList.contains('collapsed');
+    el('btnCollapse').setAttribute('aria-label', t(collapsed ? 'panel.expand' : 'panel.collapse'));
+  }
+
+  /** 切换页面语言并刷新动态文本 */
+  function applyLanguage(lang: Lang): void {
+    setLang(lang);
+    updateHeader();
+    renderYears();
+    renderThemes();
+    renderBackdrops();
+    syncCustomControls();
+    updateCollapseLabel();
+    void rebuild();
   }
 
   /** 合并滑块连续输入的重建请求 */
@@ -638,14 +658,18 @@ export async function initDemo(): Promise<void> {
   el('btnInit').addEventListener('click', () => void rebuild());
   el('btnDestroy').addEventListener('click', () => {
     session.destroy();
-    el('status').textContent = '已销毁';
+    el('status').textContent = t('status.destroyed');
   });
   el('btnRandom').addEventListener('click', randomThemeTest);
+  el('btnLang').addEventListener('click', () => {
+    applyLanguage(getLang() === 'zh' ? 'en' : 'zh');
+  });
   el('btnCollapse').addEventListener('click', () => {
     const panel = el('panel');
     const collapsed = panel.classList.toggle('collapsed');
     el('btnCollapse').textContent = collapsed ? '+' : '−';
     el('btnCollapse').setAttribute('aria-expanded', String(!collapsed));
+    updateCollapseLabel();
   });
 
   cancelRandomAuto();
@@ -656,5 +680,6 @@ export async function initDemo(): Promise<void> {
   renderYears();
   renderThemes();
   updateHeader();
+  updateCollapseLabel();
   await rebuild();
 }

@@ -9,10 +9,13 @@ import RuntimeSection from './RuntimeSection.astro';
 <aside class="panel" id="panel">
   <header class="panel-head">
     <div>
-      <div class="panel-title">控制面板</div>
+      <div class="panel-title" data-i18n="panel.title">控制面板</div>
       <div class="panel-sub" id="themeLabel">加载中...</div>
     </div>
-    <button class="icon-btn" id="btnCollapse" type="button" aria-label="收起面板" aria-expanded="true">−</button>
+    <div class="panel-head-actions">
+      <button class="icon-btn lang-btn" id="btnLang" type="button" aria-label="切换语言" data-i18n-aria="lang.switch">EN</button>
+      <button class="icon-btn" id="btnCollapse" type="button" aria-label="收起面板" aria-expanded="true" data-i18n-aria="panel.collapse">−</button>
+    </div>
   </header>
 
   <div class="panel-body">
@@ -23,10 +26,10 @@ import RuntimeSection from './RuntimeSection.astro';
     <RuntimeSection />
 
     <div class="actions">
-      <button class="btn primary" id="btnTrigger" type="button">中心触发</button>
-      <button class="btn" id="btnExport" type="button">导出配置</button>
-      <button class="btn" id="btnInit" type="button">初始化</button>
-      <button class="btn" id="btnDestroy" type="button">销毁</button>
+      <button class="btn primary" id="btnTrigger" type="button" data-i18n="panel.trigger">中心触发</button>
+      <button class="btn" id="btnExport" type="button" data-i18n="panel.export">导出配置</button>
+      <button class="btn" id="btnInit" type="button" data-i18n="panel.init">初始化</button>
+      <button class="btn" id="btnDestroy" type="button" data-i18n="panel.destroy">销毁</button>
     </div>
 
     <div class="status" id="status">初始化中...</div>
