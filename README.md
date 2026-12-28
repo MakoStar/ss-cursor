@@ -4,9 +4,9 @@
 [![Tests](https://github.com/MakoStar/ss-cursor/actions/workflows/test.yml/badge.svg)](https://github.com/MakoStar/ss-cursor/actions/workflows/test.yml)
 [![Deploy Demo Pages](https://github.com/MakoStar/ss-cursor/actions/workflows/deploy-demo.yml/badge.svg)](https://github.com/MakoStar/ss-cursor/actions/workflows/deploy-demo.yml)
 [![Live Demo](https://img.shields.io/badge/demo-live-brightgreen)](https://makostar.github.io/ss-cursor/)
-[![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0%20custom-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0%20custom-blue)](https://github.com/MakoStar/ss-cursor/blob/main/LICENSE)
 
-[简体中文](README.zh-CN.md)
+[简体中文](https://github.com/MakoStar/ss-cursor/blob/main/README.zh-CN.md)
 
 Stella Sora cursor, touch click effects, and drag trail engine with WebGL2 and Canvas backends, built-in seasonal themes, and custom theme support.
 
@@ -58,23 +58,23 @@ fx.destroy();
 
 ### Configuration
 
-| Option | Description |
-| --- | --- |
-| `theme` | Theme name: `default`, `2025christmas`, `2026christmas`, `2026newyear`, `2026summer`, `auto` (matched by date), or `random` (randomly picked from all available themes, including `customThemes`) |
-| `backend` | Rendering backend: `auto` (default), `webgl2`, or `canvas` |
-| `customThemes` | Pass custom theme definitions to load custom themes |
-| `scale` | Global scale multiplier, default `1` |
-| `trailWidthScale` | Trail width multiplier, default `1` |
-| `holdDelay` | Trail activation delay in milliseconds, default `0` |
-| `zIndex` | Effect canvas z-index |
-| `gameCursor` | Enable the game cursor, default `true` |
-| `clickEffect` | Enable click effects, default `true` |
-| `trailEffect` | Enable trail effects, default `true` |
-| `holdEffect` | Enable hold effects, default `true` |
-| `colorTrail` | Enable the color trail layer, default `true` |
-| `scatterTrail` | Enable the scatter trail layer, default `true` |
-| `followTrail` | Enable follow trail: follows the pointer without holding and includes both the trail ribbon and moving particle layers; does not continuously emit the hold effect while stationary, default `false`; inactive when `trailEffect` is `false`; use `colorTrail` and `scatterTrail` to control each layer independently |
-| `silent` | Disable console logs, default `false` |
+| Option | Type | Description |
+| --- | --- | --- |
+| `theme` | `string` | Theme name: `default`, `2025christmas`, `2026christmas`, `2026newyear`, `2026summer`, `auto` (matched by date), or `random` (randomly picked from all available themes, including `customThemes`) |
+| `backend` | `'auto' \| 'webgl2' \| 'canvas'` | Rendering backend: `auto` (default), `webgl2`, or `canvas` |
+| `customThemes` | `ThemeDefinition[]` | Pass custom theme definitions to load custom themes |
+| `scale` | `number` | Global scale multiplier, default `1` |
+| `trailWidthScale` | `number` | Trail width multiplier, default `1` |
+| `holdDelay` | `number` | Trail activation delay in milliseconds, default `0` |
+| `zIndex` | `number` | Effect canvas z-index |
+| `gameCursor` | `boolean` | Enable the game cursor, default `true` |
+| `clickEffect` | `boolean` | Enable click effects, default `true` |
+| `trailEffect` | `boolean` | Enable trail effects, default `true` |
+| `holdEffect` | `boolean` | Enable hold effects, default `true` |
+| `colorTrail` | `boolean` | Enable the color trail layer, default `true` |
+| `scatterTrail` | `boolean` | Enable the scatter trail layer, default `true` |
+| `followTrail` | `boolean` | Enable follow trail: follows the pointer without holding and includes both the trail ribbon and moving particle layers; does not continuously emit the hold effect while stationary, default `false`; inactive when `trailEffect` is `false`; use `colorTrail` and `scatterTrail` to control each layer independently |
+| `silent` | `boolean` | Disable console logs, default `false` |
 
 ## Themes
 
@@ -109,7 +109,7 @@ npm run import
 
 ## License
 
-This project uses a custom license based on CC BY-NC 4.0. See `LICENSE` for details.
+This project uses a custom license based on CC BY-NC 4.0. See [LICENSE](https://github.com/MakoStar/ss-cursor/blob/main/LICENSE) for details.
 
 The original project code is covered by this license for non-commercial use only and requires attribution (makostar / @makostar/ss-cursor).
 

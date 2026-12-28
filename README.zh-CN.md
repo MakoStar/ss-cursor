@@ -5,7 +5,7 @@
 [![Live Demo](https://img.shields.io/badge/demo-live-brightgreen)](https://makostar.github.io/ss-cursor/)
 [![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0%20custom-blue)](LICENSE)
 
-[English](README.md)
+[English](https://github.com/MakoStar/ss-cursor/blob/main/README.md)
 
 星塔光标、触摸点击特效与拖动拖尾引擎，支持 WebGL2 与 Canvas 后端，内置多套节日主题与自定义主题。
 
@@ -56,23 +56,23 @@ fx.destroy();
 
 ### 配置参数
 
-| 配置 | 说明 |
-| --- | --- |
-| `theme` | 主题名，可选 `default`、`2025christmas`、`2026christmas`、`2026newyear`、`2026summer`、`auto`（按日期自动匹配）、`random`（从全部可用主题随机选择，包含 `customThemes`） |
-| `backend` | 渲染后端，`auto`（默认）、`webgl2`、`canvas` |
-| `customThemes` | 传入自定义主题定义即可加载自定义主题 |
-| `scale` | 整体缩放倍率，默认 `1` |
-| `trailWidthScale` | 拖尾宽度倍率，默认 `1` |
-| `holdDelay` | 拖尾激活延迟毫秒数，默认 `0` |
-| `zIndex` | 特效画布层级 |
-| `gameCursor` | 是否启用游戏光标，默认 `true` |
-| `clickEffect` | 是否启用点击特效，默认 `true` |
-| `trailEffect` | 是否启用拖尾特效，默认 `true` |
-| `holdEffect` | 是否启用按住特效，默认 `true` |
-| `colorTrail` | 是否启用颜色拖尾，默认 `true` |
-| `scatterTrail` | 是否启用散射拖尾，默认 `true` |
-| `followTrail` | 是否启用跟随拖尾，无需按住即可跟随指针并包含拖尾轨迹与移动粒子层，静止时不持续发射按住特效，默认 `false`；`trailEffect` 为 `false` 时不生效，可用 `colorTrail`、`scatterTrail` 单独控制对应层 |
-| `silent` | 关闭控制台日志，默认 `false` |
+| 配置 | 类型 | 说明 |
+| --- | --- | --- |
+| `theme` | `string` | 主题名，可选 `default`、`2025christmas`、`2026christmas`、`2026newyear`、`2026summer`、`auto`（按日期自动匹配）、`random`（从全部可用主题随机选择，包含 `customThemes`） |
+| `backend` | `'auto' \| 'webgl2' \| 'canvas'` | 渲染后端，`auto`（默认）、`webgl2`、`canvas` |
+| `customThemes` | `ThemeDefinition[]` | 传入自定义主题定义即可加载自定义主题 |
+| `scale` | `number` | 整体缩放倍率，默认 `1` |
+| `trailWidthScale` | `number` | 拖尾宽度倍率，默认 `1` |
+| `holdDelay` | `number` | 拖尾激活延迟毫秒数，默认 `0` |
+| `zIndex` | `number` | 特效画布层级 |
+| `gameCursor` | `boolean` | 是否启用游戏光标，默认 `true` |
+| `clickEffect` | `boolean` | 是否启用点击特效，默认 `true` |
+| `trailEffect` | `boolean` | 是否启用拖尾特效，默认 `true` |
+| `holdEffect` | `boolean` | 是否启用按住特效，默认 `true` |
+| `colorTrail` | `boolean` | 是否启用颜色拖尾，默认 `true` |
+| `scatterTrail` | `boolean` | 是否启用散射拖尾，默认 `true` |
+| `followTrail` | `boolean` | 是否启用跟随拖尾，无需按住即可跟随指针并包含拖尾轨迹与移动粒子层，静止时不持续发射按住特效，默认 `false`；`trailEffect` 为 `false` 时不生效，可用 `colorTrail`、`scatterTrail` 单独控制对应层 |
+| `silent` | `boolean` | 关闭控制台日志，默认 `false` |
 
 ## 主题说明
 
@@ -107,7 +107,7 @@ npm run import
 
 ## License
 
-本项目采用基于 CC BY-NC 4.0 的自定义协议，详见 `LICENSE`。
+本项目采用基于 CC BY-NC 4.0 的自定义协议，详见 [LICENSE](https://github.com/MakoStar/ss-cursor/blob/main/LICENSE)。
 
 项目原创代码适用该协议，仅限非商业使用并需保留署名（makostar / @makostar/ss-cursor）；
 

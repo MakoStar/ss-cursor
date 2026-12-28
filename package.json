@@ -1,6 +1,6 @@
 {
   "name": "@makostar/ss-cursor",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Stella Sora touch effect and cursor trail engine",
   "type": "module",
   "main": "dist/index.cjs.js",
@@ -28,13 +28,16 @@
   "files": [
     "dist",
     "README.md",
-    "README.zh-CN.md",
     "LICENSE"
   ],
   "sideEffects": false,
   "keywords": [],
   "license": "SEE LICENSE IN LICENSE",
   "author": "MakoStar",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MakoStar/ss-cursor.git"
+  },
   "publishConfig": {
     "access": "public"
   },
