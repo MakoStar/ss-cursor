@@ -1,16 +1,25 @@
 # @makostar/ss-cursor
 
-星塔光标、触摸点击特效与拖动拖尾引擎，支持 WebGL2 与 Canvas 后端，内置多套节日主题与自定义主题。
+[![npm version](https://img.shields.io/npm/v/@makostar/ss-cursor)](https://www.npmjs.com/package/@makostar/ss-cursor)
+[![Tests](https://github.com/MakoStar/ss-cursor/actions/workflows/test.yml/badge.svg)](https://github.com/MakoStar/ss-cursor/actions/workflows/test.yml)
+[![Deploy Demo Pages](https://github.com/MakoStar/ss-cursor/actions/workflows/deploy-demo.yml/badge.svg)](https://github.com/MakoStar/ss-cursor/actions/workflows/deploy-demo.yml)
+[![Live Demo](https://img.shields.io/badge/demo-live-brightgreen)](https://makostar.github.io/ss-cursor/)
+[![License](https://img.shields.io/badge/license-CC%20BY--NC%204.0%20custom-blue)](LICENSE)
 
-## 安装 / Install
+[简体中文](README.zh-CN.md)
+
+Stella Sora cursor, touch click effects, and drag trail engine with WebGL2 and Canvas backends, built-in seasonal themes, and custom theme support.
+
+## Installation
 
 ```bash
 npm install @makostar/ss-cursor
 ```
 
-## 使用 / Usage
+## Usage
+
 ```ts
-// 等待主题贴图加载完成后返回可用句柄，内部会 await 加载图片资源后再创建渲染器
+// Awaits theme texture loading and returns a ready handle; the renderer is created after images load
 import { mountStellaTouchFx } from '@makostar/ss-cursor';
 
 const fx = await mountStellaTouchFx({ theme: '2026christmas' });
@@ -20,17 +29,17 @@ fx.moveDrag(300, 240);
 fx.endDrag();
 fx.destroy();
 
-// 同步返回句柄并在后台加载主题贴图，适合不能等待 Promise 的场景
-// 加载完成前调用方法会被安全忽略，加载完成后自动生效
+// Returns a handle synchronously and loads theme textures in the background; useful when you cannot await a Promise
+// Calls made before loading completes are safely ignored and take effect once loading finishes
 import { createStellaTouchFx } from '@makostar/ss-cursor';
 
 const fx = createStellaTouchFx({ theme: 'auto' });
 fx.trigger(400, 300);
 fx.destroy();
 
-// 返回带 init() 的实例，可显式控制初始化流程
-// init() 返回 Promise 是因为需要异步加载主题贴图，解析结果就是当前实例的句柄
-// destroy() 后可以再次调用 init() 重新创建
+// Returns an instance with init() for explicit initialization control
+// init() returns a Promise because theme textures load asynchronously; the resolved value is the current instance handle
+// After destroy(), init() can be called again to recreate the instance
 import { createTouchEffect } from '@makostar/ss-cursor';
 
 const fx = createTouchEffect({ theme: '2025christmas' });
@@ -39,7 +48,7 @@ fx.trigger(400, 300);
 fx.destroy();
 ```
 
-以上三个入口在浏览器直接引入 UMD 时同样挂载在全局变量 `StellaSoraCursor` 上：
+All three entry points are also exposed on the global `StellaSoraCursor` variable when using the UMD build directly in a browser:
 
 ```js
 const fx = StellaSoraCursor.createTouchEffect({ theme: 'auto' });
@@ -47,69 +56,61 @@ await fx.init();
 fx.destroy();
 ```
 
-### 配置 / Config
+### Configuration
 
-| 配置 | 说明 |
+| Option | Description |
 | --- | --- |
-| `theme` | 主题名，可选 `default`、`2025christmas`、`2026christmas`、`2026newyear`、`2026summer`、`auto`（按日期自动匹配）、`random`（从全部可用主题随机选择，包含 `customThemes`） |
-| `backend` | 渲染后端，`auto`（默认）、`webgl2`、`canvas` |
-| `customThemes` | 传入自定义主题定义即可加载自定义主题 |
-| `scale` | 整体缩放倍率，默认 `1` |
-| `trailWidthScale` | 拖尾宽度倍率，默认 `1` |
-| `holdDelay` | 拖尾激活延迟毫秒数，默认 `0` |
-| `zIndex` | 特效画布层级 |
-| `gameCursor` | 是否启用游戏光标，默认 `true` |
-| `clickEffect` | 是否启用点击特效，默认 `true` |
-| `trailEffect` | 是否启用拖尾特效，默认 `true` |
-| `holdEffect` | 是否启用按住特效，默认 `true` |
-| `colorTrail` | 是否启用颜色拖尾，默认 `true` |
-| `scatterTrail` | 是否启用散射拖尾，默认 `true` |
-| `followTrail` | 是否启用跟随拖尾，无需按住即可跟随指针并包含拖尾轨迹与移动粒子层，静止时不持续发射按住特效，默认 `false`；`trailEffect` 为 `false` 时不生效，可用 `colorTrail`、`scatterTrail` 单独控制对应层 |
-| `silent` | 关闭控制台日志，默认 `false` |
+| `theme` | Theme name: `default`, `2025christmas`, `2026christmas`, `2026newyear`, `2026summer`, `auto` (matched by date), or `random` (randomly picked from all available themes, including `customThemes`) |
+| `backend` | Rendering backend: `auto` (default), `webgl2`, or `canvas` |
+| `customThemes` | Pass custom theme definitions to load custom themes |
+| `scale` | Global scale multiplier, default `1` |
+| `trailWidthScale` | Trail width multiplier, default `1` |
+| `holdDelay` | Trail activation delay in milliseconds, default `0` |
+| `zIndex` | Effect canvas z-index |
+| `gameCursor` | Enable the game cursor, default `true` |
+| `clickEffect` | Enable click effects, default `true` |
+| `trailEffect` | Enable trail effects, default `true` |
+| `holdEffect` | Enable hold effects, default `true` |
+| `colorTrail` | Enable the color trail layer, default `true` |
+| `scatterTrail` | Enable the scatter trail layer, default `true` |
+| `followTrail` | Enable follow trail: follows the pointer without holding and includes both the trail ribbon and moving particle layers; does not continuously emit the hold effect while stationary, default `false`; inactive when `trailEffect` is `false`; use `colorTrail` and `scatterTrail` to control each layer independently |
+| `silent` | Disable console logs, default `false` |
 
+## Themes
 
-## 主题 / Theme
+Query themes by year with `getThemesByYear('2026')`. Theme names support aliases such as `christmas` and `2026-christmas`. `theme: 'auto'` selects the current seasonal theme by date, while `theme: 'random'` picks a random theme from built-in themes and `customThemes` during initialization.
 
-支持按年份获取主题：`getThemesByYear('2026')`，主题名兼容 `christmas`、`2026-christmas` 等别名，`theme: 'auto'` 会按日期自动匹配节点主题，`theme: 'random'` 会在初始化时从内置主题与 `customThemes` 中随机选择一个主题。
-
-## 开发 / Dev
+## Local Development
 
 ```bash
 npm install
 npm run typecheck
 npm test
-```
 
-### 演示 / Demo
-
-```bash
 npm run build
 npm --dir demo install
 npm --dir demo run dev
-```
 
-构建 Demo 产物：
-
-```bash
 npm --dir demo run build
+npm --dir demo run preview
 ```
 
-## 提取 / Extract
+## Asset Extraction
 
-需 Python 环境并安装 `UnityPy` 与 `pillow`：
+Requires Python with `UnityPy` and `pillow` installed:
 
 ```bash
 npm run import
 ```
 
-## 致谢
+## Credits
 
-[ba-click-fx](https://github.com/CialloKing/ba-click-fx) - 多后端渲染架构思路及unity工程参数逻辑分析参考 。
+[ba-click-fx](https://github.com/CialloKing/ba-click-fx) - Reference for multi-backend rendering architecture and Unity project parameter analysis.
 
 ## License
 
-本项目采用基于 CC BY-NC 4.0 的自定义协议，详见 `LICENSE`。
+This project uses a custom license based on CC BY-NC 4.0. See `LICENSE` for details.
 
-项目原创代码与程序生成的 Demo 主图适用该协议，仅限非商业使用并需保留署名（makostar / @makostar/ss-cursor）;
+The original project code is covered by this license for non-commercial use only and requires attribution (makostar / @makostar/ss-cursor).
 
-`assets/themes/`、`assets/images/`、`assets/effect.json`、`assets/shader.json` 及由游戏数据生成的 `src/themes/` 等游戏素材与图片资源版权归原游戏开发商、发行商及相关权利人所有，不属于本项目授权范围，仅供非商业学习与研究，不得商用。
+Game assets and image resources generated from game data, including `src/themes/`, are copyrighted by the original game developer, publisher, and related rights holders. They are not covered by this project's license and are provided for non-commercial study and research only; commercial use is prohibited.
